@@ -6,6 +6,8 @@ App para entrenar en el móvil flexiones, dominadas, abdominales, sentadillas y 
 
 Se publica con GitHub Pages: https://indalo-apps.github.io/fitness/
 
+**Versión 2.2**: usabilidad (los 16 puntos de la auditoría de la 2.1). Los días de descanso y al acabar lo del día, Hoy lo dice y enseña lo que toca después; cuánto falta para subir; explicación y aviso antes de la primera prueba; textos propios de cada ejercicio; el número de cada serie se escribe; la plancha, en minutos y segundos; «Guardar» siempre a la vista y con la hora en que se terminó; apuntar un día pasado y corregir lo guardado; iniciales en el calendario; Progreso más corto.
+
 **Versión 2.1**: iconos de los ejercicios en dos tonos con el deportista de las ilustraciones, aspecto oscuro de fábrica, semana con más peso en Hoy, estado a la derecha de cada ejercicio, pestañas con línea en vez de rectángulo, calendario con vista de año, comparación entre el principio y la mejor marca, insignias en escudo, movimientos breves e icono nuevo (un brazo en negro y oro).
 
 **Versión 2.0**: diseño deportivo (línea «B» del análisis de diseño de la 1.0): portada de Hoy con la ilustración del ejercicio y un solo botón principal, pictogramas, calendario con mejor racha, Progreso con récord, evolución, mejora e insignias, Ajustes con interruptores y selectores, y sesión con cuenta atrás, anillo de progreso y resumen final. En pantallas anchas, dos columnas.
@@ -17,6 +19,7 @@ Se publica con GitHub Pages: https://indalo-apps.github.io/fitness/
 - La portada de Hoy y la sesión son siempre oscuras, como las ilustraciones.
 - Ilustraciones (`img/`, 1200 × 400, WebP) e iconos de los ejercicios (`img/ic/`: dibujo en dos tonos y silueta para tamaños pequeños; `app.css` los usa como máscara y los pinta con el color del texto): kits de diseño «Fitness B» y «Fitness-Iconos», aportados por el autor. El icono de la app es del kit «Fitness-03». Los iconos de trazo están en `IC` de `app.js`, todos con el mismo grosor.
 - En la vista de año, la cantidad se lee en el **tamaño** de la marca, no en el tono.
+- Cada registro guarda en `a` cómo estaban las series antes (`base, bien, sobra, mal`): borrar o corregir lo último de un ejercicio las devuelve ahí. Cambiarlas a mano en Ajustes borra esa marca.
 - Insignias, cuenta atrás de 3 segundos y mejor racha: propios de esta app, sin fuente.
 
 ## Método y fuentes
