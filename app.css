@@ -270,6 +270,7 @@ button.cd{width:100%}
 .xbtn{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--card2);font-weight:700}
 .campo label,.campo .lab{display:block;font-weight:650;margin-bottom:6px}
 .campo input,.campo select,.campo textarea{width:100%;border:2px solid var(--ctl);border-radius:12px;background:var(--card);padding:11px 12px;min-height:48px;font-size:max(16px,1.05rem)}
+.dos-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-top:14px}
 .campo textarea{min-height:46vh;line-height:1.5}
 .mmss{display:flex;gap:12px}.mmss>span{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px}.mmss input{min-width:0}
 .sheet .seg.dos{margin:12px 0}
