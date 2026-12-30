@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+  Fitness · Series a tu medida
+  © 2026 Carlos Moreno Otto. Todos los derechos reservados.
+  Prohibida la copia, modificación o distribución total o parcial sin autorización del autor.
+  https://indalo-apps.github.io/fitness/
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-lp4457dyJW6W+glrF2AREL1cjvaBhENfc3GpZE3dbMA='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-version" content="1.0">
+<meta name="theme-color" content="#e9edf1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1722" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fitness">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Fitness · Series a tu medida</title>
+<meta name="author" content="Carlos Moreno Otto">
+<meta name="description" content="Series a tu medida de flexiones, dominadas, abdominales, sentadillas y plancha: prueba de máximo, descansos con aviso, calendario y progreso. Autor: Carlos Moreno Otto.">
+<meta name="copyright" content="© 2026 Carlos Moreno Otto. Todos los derechos reservados.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Fitness">
+<meta property="og:title" content="Fitness · Series a tu medida">
+<meta property="og:description" content="Una prueba de máximo decide tus series y cada sesión las ajusta. Flexiones, dominadas, abdominales, sentadillas y plancha. Gratis, sin registrarse y sin enviar datos.">
+<meta property="og:url" content="https://indalo-apps.github.io/fitness/">
+<meta property="og:image" content="https://indalo-apps.github.io/fitness/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fitness: cuatro barras amarillas, la última más alta, como las series de un día">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var p=JSON.parse(localStorage.getItem("fitness.v1.pref"))||{};if(p.theme=="dark"||p.theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="app.css?r=862fd824">
+</head>
+<body>
+<div id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
+<div id="aviso-guardado" role="alert" hidden>⚠ Este navegador no deja guardar: lo que hagas se perderá al cerrar.</div>
+<main id="app" tabindex="-1"></main>
+<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+<div id="sesion" role="dialog" aria-modal="true" aria-label="Sesión" hidden></div>
+<div id="sheet" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="voz" aria-live="assertive"></div>
+
+<script src="app.js?r=862fd824"></script>
+</body>
+</html>

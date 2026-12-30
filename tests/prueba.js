@@ -1,0 +1,122 @@
+// © 2026 Carlos Moreno Otto. Pruebas de Fitness: node tests/prueba.js (necesita playwright y axe-core)
+const {chromium}=require("playwright"),fs=require("fs"),http=require("http"),path=require("path"),cp=require("child_process");
+const R=path.join(__dirname,".."),AXE=fs.readFileSync(require.resolve("axe-core"),"utf8"),CAP=process.env.CAPTURAS;
+const T={".html":"text/html",".js":"text/javascript",".css":"text/css",".png":"image/png",".woff2":"font/woff2",".json":"application/json",".webmanifest":"application/manifest+json"};
+let ver=null,bien=0,mal=0;const ok=(c,t)=>{c?bien++:(mal++,console.log("✗ "+t))};
+const DIA=864e5,hace=n=>Date.now()-n*DIA;
+(async()=>{
+ ok(cp.spawnSync("node",[path.join(R,"herramientas/sellar.js"),"--comprobar"]).status===0,"sellado al día");
+ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split("?")[0]);if(f.endsWith("/"))f+="index.html";const a=path.join(R,f);if(ver&&f==="/version.json"){r.end(JSON.stringify({version:ver}));return}if(!fs.existsSync(a)){r.statusCode=404;r.end();return}
+   let c=fs.readFileSync(a);r.setHeader("content-type",T[path.extname(a)]||"text/plain");if(ver&&f==="/index.html")c=c.toString().replace(/(app-version" content=")[^"]+/,"$1"+ver);r.end(c)}).listen(0);
+ const U=`http://localhost:${srv.address().port}/`,b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+ const errs=[];const pagina=async x=>{const p=await x.newPage();p.on("pageerror",e=>errs.push(e.message));p.on("console",m=>{if(m.type()==="error"&&!/Failed to load|ERR_/.test(m.text()))errs.push(m.text())});await p.clock.install();await p.goto(U);return p};
+ const nueva=async(o={})=>pagina(await b.newContext({viewport:{width:390,height:844},locale:"es-ES",reducedMotion:"reduce",...o}));
+ const A=(p,a)=>p.click(`[data-a="${a}"]`),E=(p,a,id)=>p.click(`[data-a="${a}"][data-ej="${id}"]`),espera=p=>p.clock.runFor(600),txt=(p,s)=>p.innerText(s),foto=async(p,n)=>{if(CAP)await p.screenshot({path:`${CAP}/${n}.png`})};
+ const toca=async p=>{await A(p,"cuenta");await p.clock.runFor(350)};
+ const S=p=>p.evaluate(()=>JSON.parse(localStorage["fitness.v1"]||"null"));
+ const pon=async(p,o)=>{await p.evaluate(o=>{localStorage.removeItem("fitness.v1.curso");localStorage["fitness.v1"]=JSON.stringify(o)},o);await p.reload()};
+ // Una sesión entera pulsando «Serie hecha» (cada serie, lo previsto), hasta la pantalla final
+ const sesion=async(p,id,n=4)=>{await E(p,"empezar",id);await espera(p);for(let i=0;i<n;i++){await A(p,"hecha");await espera(p);if(i<n-1){await A(p,"ya");await espera(p)}}};
+ const axe=async(p,n)=>{await p.evaluate(AXE);const r=await p.evaluate(()=>axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21aa","wcag22aa","best-practice"]}));r.violations.forEach(v=>console.log("  axe",n,v.id,v.nodes.slice(0,3).map(x=>x.target+" "+x.failureSummary).join(" | ")));ok(!r.violations.length,"axe "+n);
+   const mide=await p.evaluate(()=>({ancho:document.documentElement.scrollWidth<=innerWidth&&(!document.querySelector(".ses")||document.querySelector("#sesion").scrollWidth<=innerWidth),peq:[...document.querySelectorAll("button,a.btn")].filter(e=>e.offsetParent&&!e.closest("[inert]")).filter(e=>{const r=e.getBoundingClientRect();return r.width<43.5||r.height<43.5}).map(e=>e.outerHTML.slice(0,80))}));ok(mide.ancho,"sin desplazamiento lateral "+n);ok(!mide.peq.length,"44 px "+n+" "+mide.peq)};
+ let p=await nueva();
+ // Sin nada: cinco ejercicios sin empezar
+ ok((await p.$$(".ej.k-nuevo")).length===5,"cinco ejercicios sin empezar");await foto(p,"hoy-vacio");
+ for(const th of ["light","dark"])for(const t of ["hoy","cal","progreso","ajustes"]){await p.click('[data-tab="ajustes"]');await p.click(`[data-pref="theme"][data-v="${th}"]`);await p.click(`[data-tab="${t}"]`);await axe(p,t+" vacío "+th)}
+ await p.click('[data-tab="ajustes"]');await p.click('[data-pref="theme"][data-v="light"]');await p.click('[data-tab="hoy"]');
+ // Prueba de máximo: contar, restar una, salir a medias, seguir, apuntar el número
+ await E(p,"prueba","flexiones");await espera(p);await axe(p,"prueba");for(let i=0;i<3;i++)await toca(p);ok(await txt(p,".disco b")==="3","la prueba cuenta hacia arriba");
+ await A(p,"cuenta");await A(p,"cuenta");ok(await txt(p,".disco b")==="4","dos toques seguidos cuentan como uno");await p.clock.runFor(350);
+ await A(p,"menos");ok(await txt(p,".disco b")==="3","−1 quita una");await foto(p,"prueba");
+ await A(p,"salir");await espera(p);await p.reload();ok(/a medias/.test(await txt(p,"#app"))&&/Llevas 3 flexiones/.test(await txt(p,"#app")),"prueba a medias");await axe(p,"a medias");
+ await A(p,"seguir");await espera(p);await A(p,"hecha");await espera(p);await axe(p,"fin prueba");ok(await p.inputValue("#num")==="3","la prueba lleva la cuenta");
+ await p.fill("#num","");await A(p,"guardar");ok(/Escribe un número/.test(await txt(p,"#num-mal")),"pide un número");await p.fill("#num","20");await A(p,"guardar");await espera(p);
+ ok(/4 series de 15/.test(await txt(p,".ej"))&&/Hecho hoy/.test(await txt(p,".ej .chip")),"series al 75 % del máximo (20 → 15)");ok(/75 %/.test(await txt(p,"#toast")),"lo dice al guardar");await foto(p,"hoy-tras-prueba");
+ // Sesión entera: tocar el círculo o la zona, terminar antes, descanso, a medias, atrás y última serie libre
+ await E(p,"empezar","flexiones");await espera(p);await axe(p,"serie");await foto(p,"serie");ok(/Serie 1 de 4/.test(await txt(p,".ses-c")),"serie 1 de 4");
+ await toca(p);ok(await txt(p,".disco b")==="14","contar tocando el círculo");await p.click(".centro .hint");await p.clock.runFor(350);ok(await txt(p,".disco b")==="13","también cuenta tocar fuera del círculo");
+ ok(/Terminar con 2/.test(await txt(p,'[data-a="hecha"]')),"terminar antes");await A(p,"hecha");ok(await p.$("#seg"),"empieza el descanso");
+ await A(p,"ya");ok(await p.$("#seg"),"un segundo toque inmediato no se salta el descanso");
+ ok(/^(1:00|0:59)$/.test(await txt(p,"#seg")),"descanso de 1:00");await p.clock.runFor(20000);await axe(p,"descanso");await foto(p,"descanso");
+ await A(p,"mas15");ok(/^0:5[3-5]$/.test(await txt(p,"#seg")),"+15 s: "+await txt(p,"#seg"));
+ await p.clock.runFor(56000);ok(await txt(p,".disco b")==="15","al acabar el descanso llega la serie 2");await espera(p);
+ await A(p,"hecha");await p.click('[data-aj="1"][data-d="-1"]');await A(p,"salir");await espera(p);await p.reload();ok(/a medias/.test(await txt(p,"#app"))&&/Llevas 2 de 4 series/.test(await txt(p,"#app")),"sesión a medias");
+ await A(p,"seguir");await espera(p);await A(p,"ya");await espera(p);ok(/Serie 3 de 4/.test(await txt(p,".ses-c")),"sigue por la serie 3");
+ await p.goBack();ok(await p.isHidden("#sesion"),"atrás sale de la sesión");await espera(p);await A(p,"seguir");await espera(p);
+ await A(p,"hecha");await espera(p);await A(p,"ya");await espera(p);ok(await txt(p,".disco b")==="0"&&/mínimo 15/.test(await txt(p,".disco")),"la última serie cuenta hacia arriba, con mínimo");await foto(p,"ultima");
+ await toca(p);await toca(p);await A(p,"hecha");await espera(p);ok(/Sesión hecha/.test(await txt(p,"#fin-t"))&&/Sin completar/.test(await txt(p,"#que")),"sin completar: repetirá");
+ for(let i=0;i<13;i++)await p.click('[data-aj="0"][data-d="1"]');await p.click('[data-aj="1"][data-d="1"]');for(let i=0;i<13;i++)await p.click('[data-aj="3"][data-d="1"]');
+ ok(/Sesión completa/.test(await txt(p,"#fin-t"))&&/1 de 3 para subir/.test(await txt(p,"#que")),"corregida, cuenta para subir");await axe(p,"fin");await foto(p,"fin");
+ await A(p,"guardar");await espera(p);let s=await S(p);ok(s.log.length===2&&s.log[1].hechas.join()==="15,15,15,15"&&s.E.flexiones.bien===1,"sesión guardada");
+ // Doble toque al cerrar: el segundo no pulsa lo de debajo; salir sin hacer nada no deja nada a medias; atrás no se queda muerto
+ await E(p,"prueba","dominadas");await espera(p);await A(p,"salir");await E(p,"prueba","dominadas");ok(await p.isHidden("#sesion"),"el segundo toque tras cerrar no abre nada");await espera(p);
+ ok(!/a medias/.test(await txt(p,"#app")),"salir sin hacer nada no deja nada a medias");
+ await p.waitForFunction(()=>history.state===null);await p.goBack();ok(p.url()==="about:blank","tras Salir, atrás no se queda sin hacer nada");await p.goto(U);
+ // Subir, subir dos y bajar
+ const base=(o)=>({v:1,E:{flexiones:{base:15,...o}},log:[{t:hace(3),ej:"flexiones",plan:[50],hechas:[20],prueba:true},{t:hace(2),ej:"flexiones",plan:[15,15,15,15],hechas:[15,15,15,15]}]});
+ await pon(p,base({bien:2,sobra:2}));ok(/Hoy toca/.test(await txt(p,".ej .chip"))&&await p.$('.ej.k-toca [data-a="empezar"].pri'),"dos días después, hoy toca");await foto(p,"hoy-toca");await axe(p,"hoy con datos");
+ await sesion(p,"flexiones");ok(/subes a 16/.test(await txt(p,"#que")),"tres completas: sube una");for(let i=0;i<3;i++)await p.click('[data-aj="3"][data-d="1"]');ok(/subes a 17/.test(await txt(p,"#que")),"si sobra en las tres, sube dos");
+ await A(p,"guardar");await espera(p);s=await S(p);ok(s.E.flexiones.base===17&&s.E.flexiones.bien===0,"sube a 17");
+ await pon(p,base({mal:1}));await sesion(p,"flexiones");await p.click('[data-aj="0"][data-d="-1"]');ok(/bajas a 14/.test(await txt(p,"#que")),"dos sin completar: baja una");await A(p,"guardar");await espera(p);s=await S(p);ok(s.E.flexiones.base===14&&s.E.flexiones.mal===0,"baja a 14");
+ // Descanso y prueba cada dos semanas
+ let o=base({});o.log[1].t=hace(1);await pon(p,o);ok(/Hoy descansas/.test(await txt(p,".ej .chip"))&&!(await p.$('.ej [data-a="empezar"].pri')),"al día siguiente, descanso");
+ o=base({});o.log[0].t=hace(15);await pon(p,o);ok(/Toca prueba/.test(await txt(p,".ej .chip"))&&await p.$('.ej [data-a="prueba"].pri'),"a las dos semanas toca prueba");await axe(p,"toca prueba");
+ await E(p,"prueba","flexiones");await espera(p);await A(p,"hecha");await espera(p);await p.fill("#num","18");await A(p,"guardar");await espera(p);s=await S(p);ok(s.E.flexiones.base===15,"una prueba más baja no baja las series si se van completando");
+ await E(p,"prueba","flexiones");await espera(p);await A(p,"hecha");await espera(p);await p.fill("#num","50");await A(p,"guardar");await espera(p);s=await S(p);ok(s.E.flexiones.base===37&&/Meta conseguida/.test(await txt(p,".ej")),"prueba de 50: series de 37 y meta conseguida");
+ // Plancha: se mide en segundos
+ await pon(p,{v:1,E:{},log:[]});await E(p,"prueba","plancha");await espera(p);await axe(p,"prueba plancha");await A(p,"arranca");await p.clock.runFor(2000);ok(/Prepárate/.test(await txt(p,".disco")),"5 segundos para colocarse");
+ await p.clock.runFor(3300+40000);ok(/^0:4[01]$/.test(await txt(p,"#crono")),"el reloj cuenta: "+await txt(p,"#crono"));await foto(p,"plancha");await A(p,"para");await espera(p);
+ ok(/^4[01]$/.test(await p.inputValue("#num")),"la prueba apunta los segundos");await p.fill("#num","40");await A(p,"guardar");await espera(p);ok(/4 series de 0:30/.test(await txt(p,".ej.k-hecho")),"plancha: series de 0:30 (75 % de 40, de 5 en 5)");
+ await E(p,"empezar","plancha");await espera(p);await A(p,"arranca");await p.clock.runFor(5000+30600);ok(await p.$("#seg"),"al cumplir el tiempo empieza el descanso");await espera(p);await A(p,"ya");await espera(p);
+ await A(p,"arranca");await p.clock.runFor(5200+10000);await A(p,"para");await espera(p);await A(p,"ya");await espera(p);await A(p,"arranca");await p.clock.runFor(5000+30600);await espera(p);await A(p,"ya");await espera(p);
+ await A(p,"arranca");await p.clock.runFor(5200+33000);ok(/mínimo hecho/.test(await txt(p,".disco")),"la última avisa al pasar el mínimo");await A(p,"para");await espera(p);await axe(p,"fin plancha");
+ await A(p,"guardar");await espera(p);s=await S(p);ok(s.log[1].hechas[0]===30&&s.log[1].hechas[1]>=9&&s.log[1].hechas[1]<=11&&s.log[1].hechas[3]>=32,"plancha guardada: "+s.log[1].hechas);
+ // Calendario y racha
+ o={v:1,E:{flexiones:{base:15},plancha:{base:30}},log:[10,5,2,0].map(n=>({t:hace(n),ej:"flexiones",plan:[15,15,15,15],hechas:[15,15,15,15]})).concat([{t:hace(0)+1,ej:"plancha",plan:[120],hechas:[40],prueba:true}])};
+ await pon(p,o);ok(/Racha: 3 días/.test(await txt(p,".cab")),"racha de 3 (se corta con más de 3 días sin entrenar)");
+ await p.click('[data-tab="cal"]');ok(/★FP/.test(await txt(p,".cd.si.hoy")),"hoy: prueba, flexiones y plancha");await axe(p,"calendario");await foto(p,"calendario");
+ await p.click(".cd.si.hoy");ok((await p.$$("#sheet .reg")).length===2,"el día enseña lo que se hizo");await axe(p,"hoja día");await p.click(".xbtn");
+ ok(await p.isDisabled('[data-a="mes-sig"]'),"no pasa del mes actual");const m0=await txt(p,"#cal-t");await A(p,"mes-ant");ok(await txt(p,"#cal-t")!==m0&&await p.isEnabled('[data-a="mes-sig"]'),"mes anterior");await A(p,"mes-sig");ok(await txt(p,"#cal-t")===m0,"y vuelve");
+ // Progreso
+ await p.click('[data-tab="progreso"]');ok(/240/.test(await txt(p,".cifras"))&&(await p.$$(".reg")).length===4,"progreso de flexiones");await axe(p,"progreso");await foto(p,"progreso");
+ await p.click('[data-ejp="plancha"]');ok(/0:40/.test(await txt(p,".cifras")),"progreso de plancha");await p.click("[data-borra]");await A(p,"si");ok(/Aquí verás/.test(await txt(p,"#app")),"borrar un registro");
+ // Ajustes: series, ejercicio oculto, meta y series a mano, fuentes
+ await p.click('[data-tab="ajustes"]');await p.click('[data-pref="series"][data-v="5"]');await p.click('[data-ajej="dominadas"]');await axe(p,"hoja ejercicio");await p.click('[data-ver="0"]');await p.click("[data-guarda-ej]");
+ await p.click('[data-ajej="flexiones"]');await p.fill("#ej-meta","0");await p.click("[data-guarda-ej]");ok(/enteros/.test(await txt(p,"#ej-mal")),"meta mal escrita avisa");await p.fill("#ej-meta","60");await p.fill("#ej-base","20");await p.click("[data-guarda-ej]");
+ await A(p,"fuentes");ok(/Indiana/.test(await txt(p,"#sheet"))&&/Hundred Pushups/.test(await txt(p,"#sheet")),"método y fuentes");await axe(p,"fuentes");await p.click(".xbtn");await axe(p,"ajustes con datos");
+ await p.click('[data-tab="hoy"]');ok(/5 series de 20/.test(await txt(p,".ej"))&&!/Dominadas/.test(await txt(p,"#app"))&&/de 60/.test(await txt(p,".ej")),"ajustes aplicados");
+ // Copia, borrar y restaurar; archivo ajeno; copia de la app Flexiones
+ await p.click('[data-tab="ajustes"]');const [d]=await Promise.all([p.waitForEvent("download"),A(p,"copia")]);const copia=fs.readFileSync(await d.path());ok(JSON.parse(copia).pref.series===5,"la copia lleva los ajustes");
+ await p.waitForFunction(()=>/Última copia: hoy/.test(document.querySelector("#app").innerText));ok(true,"Ajustes dice cuándo fue la última copia");
+ await A(p,"borrar-todo");await A(p,"si");ok((await S(p)).log.length===0,"borrar todo");await p.click('[data-pref="series"][data-v="3"]');
+ await p.setInputFiles("#arch",{name:"a.json",mimeType:"application/json",buffer:Buffer.from('{"x":1}')});await p.waitForFunction(()=>/no es una copia/.test(document.querySelector("#toast").textContent));ok(true,"archivo ajeno");
+ await p.setInputFiles("#arch",{name:"c.json",mimeType:"application/json",buffer:copia});await A(p,"si");s=await S(p);ok(s.log.length===4&&s.E.flexiones.meta===60&&!s.E.dominadas.ver&&await p.$('[data-pref="series"][data-v="5"][aria-pressed="true"]'),"copia restaurada, con sus ajustes");
+ const vieja={app:"flexiones",version:"1.1",datos:{v:2,plan:[[2,3,4,3,2]],dia:1,log:[{t:hace(1),dia:1,plan:[2,3,4,3,2],hechas:[2,3,4,3,2]},{t:hace(0),dia:1,plan:[50],hechas:[12],prueba:true}]}};
+ await p.setInputFiles("#arch",{name:"f.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(vieja))});await A(p,"si");s=await S(p);ok(s.log.length===2&&s.log[0].ej==="flexiones"&&s.E.flexiones.base===9,"copia de Flexiones: se trae y calcula las series");
+ // Lo guardado por Flexiones en este navegador se trae solo la primera vez
+ await p.evaluate(v=>{Object.keys(localStorage).filter(k=>k.startsWith("fitness")).forEach(k=>localStorage.removeItem(k));localStorage["flexiones.v1"]=JSON.stringify(v)},vieja.datos);await p.reload();await p.clock.runFor(800);
+ s=await S(p);ok(s&&s.log.length===2&&/Hemos traído tus 2/.test(await txt(p,"#toast")),"trae lo de Flexiones al estrenarla");
+ // Datos dañados
+ await p.evaluate(()=>{localStorage["fitness.v1"]='{"E":{"flexiones":{"base":"<img>","meta":-4},"x":3},"log":[{"t":"x"},7,{"t":1e20,"ej":"flexiones","plan":[1],"hechas":[1]}]}';localStorage["fitness.v1.curso"]='{"ej":"plancha","plan":[2],"hechas":[2],"fase":"serie"}';localStorage["fitness.v1.pref"]='{"series":99,"theme":"x"}'});await p.reload();ok((await p.$$(".ej.k-nuevo")).length===5,"datos dañados no rompen");await p.evaluate(()=>localStorage.removeItem("fitness.v1.pref"));
+ // Dos ventanas: lo cambiado en otra mientras se entrena no se pierde
+ await pon(p,base({}));const p2=await pagina(p.context());await E(p,"empezar","flexiones");await espera(p);
+ await p2.click('[data-tab="ajustes"]');await p2.click('[data-ajej="abdominales"]');await p2.fill("#ej-meta","77");await p2.click("[data-guarda-ej]");await p2.close();
+ for(let i=0;i<4;i++){await A(p,"hecha");await espera(p);if(i<3){await A(p,"ya");await espera(p)}}await A(p,"guardar");await espera(p);s=await S(p);ok(s.E.abdominales.meta===77&&s.log.length===3,"dos ventanas: no se pisa lo de la otra");
+ await p.evaluate(()=>localStorage.clear());await p.reload();
+ // Sin conexión y actualización
+ await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForFunction(()=>navigator.serviceWorker.controller);await p.context().setOffline(true);await p.reload();ok(/Hoy/.test(await txt(p,"h1")),"sin conexión");await p.context().setOffline(false);
+ await E(p,"prueba","flexiones");await espera(p);await toca(p);ver="9.9";await p.clock.runFor(95000);await p.waitForTimeout(300);await p.clock.runFor(4000);ok(await p.isVisible("#sesion"),"no se actualiza en mitad de la sesión");
+ await A(p,"salir");await p.clock.runFor(4500);await p.waitForFunction(()=>document.querySelector('meta[name="app-version"]').content==="9.9",null,{timeout:8000}).then(()=>ok(true),()=>ok(false,"se actualiza al salir"));ver=null;
+ await p.context().close();
+ // iPhone pequeño, letra muy grande y horizontal
+ p=await nueva({viewport:{width:375,height:667},isMobile:true,hasTouch:true,userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1"});
+ ok(/Instálala/.test(await txt(p,"#app"))&&/iPhone/.test(await txt(p,".install-banner")),"aviso de instalar");await foto(p,"iphone");await p.click("#ib-how");ok(/iOS 27/.test(await txt(p,"#sheet"))&&/tres rayas/.test(await txt(p,"#sheet")),"ayuda iOS 27");await axe(p,"instalar");await p.click(".xbtn");await p.click("#ib-x");
+ await pon(p,base({}));const cabe=()=>p.evaluate(()=>{const s=document.querySelector("#sesion");return s.scrollHeight<=s.clientHeight+1});
+ await E(p,"empezar","flexiones");await espera(p);ok(await cabe(),"la serie cabe sin bajar");await A(p,"hecha");await espera(p);ok(await cabe(),"el descanso cabe sin bajar");await foto(p,"iphone-descanso");await A(p,"salir");await espera(p);
+ await p.click('[data-tab="ajustes"]');await p.click('[data-pref="fs"][data-v="xl"]');await axe(p,"ajustes xl");for(const t of ["hoy","cal","progreso"]){await p.click(`[data-tab="${t}"]`);await axe(p,t+" xl")}await p.click('[data-tab="hoy"]');await A(p,"seguir");await axe(p,"descanso xl");await foto(p,"iphone-xl");await espera(p);await A(p,"ya");await axe(p,"serie xl");
+ await p.setViewportSize({width:667,height:375});await axe(p,"horizontal");ok(await cabe(),"en horizontal cabe sin bajar");await foto(p,"horizontal");
+ await p.setViewportSize({width:320,height:568});await A(p,"hecha");await espera(p);ok(await cabe(),"descanso en 320 px con letra muy grande: cabe");await foto(p,"320-xl");await p.context().close();
+ // Android: el aviso no habla del iPhone
+ p=await nueva({viewport:{width:360,height:740},isMobile:true,hasTouch:true,userAgent:"Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"});
+ ok(/Instálala/.test(await txt(p,".install-banner"))&&!/iPhone/.test(await txt(p,".install-banner")),"en Android el aviso no habla del iPhone");await p.context().close();
+ ok(!errs.length,"sin errores: "+errs);console.log(`${bien} correctas, ${mal} mal`);await b.close();srv.close();process.exit(mal?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,42 @@
+{
+  "name": "Fitness · Series a tu medida",
+  "short_name": "Fitness",
+  "description": "Series a tu medida de flexiones, dominadas, abdominales, sentadillas y plancha, con descansos, calendario y progreso.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#0c1722",
+  "theme_color": "#0c1722",
+  "lang": "es",
+  "categories": [
+    "fitness",
+    "health"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
