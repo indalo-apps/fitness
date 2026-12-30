@@ -6,8 +6,8 @@
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "background_color": "#0c1722",
-  "theme_color": "#0c1722",
+  "background_color": "#07111b",
+  "theme_color": "#07111b",
   "lang": "es",
   "categories": [
     "fitness",
