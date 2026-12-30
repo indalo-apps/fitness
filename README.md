@@ -6,14 +6,17 @@ App para entrenar en el móvil flexiones, dominadas, abdominales, sentadillas y 
 
 Se publica con GitHub Pages: https://indalo-apps.github.io/fitness/
 
+**Versión 2.1**: iconos de los ejercicios en dos tonos con el deportista de las ilustraciones, aspecto oscuro de fábrica, semana con más peso en Hoy, estado a la derecha de cada ejercicio, pestañas con línea en vez de rectángulo, calendario con vista de año, comparación entre el principio y la mejor marca, insignias en escudo, movimientos breves e icono nuevo (un brazo en negro y oro).
+
 **Versión 2.0**: diseño deportivo (línea «B» del análisis de diseño de la 1.0): portada de Hoy con la ilustración del ejercicio y un solo botón principal, pictogramas, calendario con mejor racha, Progreso con récord, evolución, mejora e insignias, Ajustes con interruptores y selectores, y sesión con cuenta atrás, anillo de progreso y resumen final. En pantallas anchas, dos columnas.
 
 **Versión 1.0**: primera versión.
 
 ## Diseño
-- Negro (`#07111b`) y amarillo (`#ffc400`). **Ningún estado depende solo del color**: lo «relleno» es negro en el aspecto claro y amarillo en el oscuro (se distingue por claridad), y cada estado lleva su icono y su texto. El verde y el azul solo acompañan.
+- Negro (`#080f18`; superficies `#111c29` y `#1b2939`) y amarillo (`#ffca28`). **Ningún estado depende solo del color**: lo «relleno» es negro en el aspecto claro y amarillo en el oscuro (se distingue por claridad), y cada estado lleva su icono y su texto. El verde y el azul solo acompañan.
 - La portada de Hoy y la sesión son siempre oscuras, como las ilustraciones.
-- Ilustraciones (`img/`, 1200 × 400, WebP) y pictogramas (en `IC` y `PIC` de `app.js`): kit de diseño «Fitness B», aportado por el autor. Mantener la proporción 3:1.
+- Ilustraciones (`img/`, 1200 × 400, WebP) e iconos de los ejercicios (`img/ic/`: dibujo en dos tonos y silueta para tamaños pequeños; `app.css` los usa como máscara y los pinta con el color del texto): kits de diseño «Fitness B» y «Fitness-Iconos», aportados por el autor. El icono de la app es del kit «Fitness-03». Los iconos de trazo están en `IC` de `app.js`, todos con el mismo grosor.
+- En la vista de año, la cantidad se lee en el **tamaño** de la marca, no en el tono.
 - Insignias, cuenta atrás de 3 segundos y mejor racha: propios de esta app, sin fuente.
 
 ## Método y fuentes

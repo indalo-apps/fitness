@@ -1,7 +1,7 @@
 // © 2026 Carlos Moreno Otto. Pruebas de Fitness: node tests/prueba.js (necesita playwright y axe-core)
 const {chromium}=require("playwright"),fs=require("fs"),http=require("http"),path=require("path"),cp=require("child_process");
 const R=path.join(__dirname,".."),AXE=fs.readFileSync(require.resolve("axe-core"),"utf8"),CAP=process.env.CAPTURAS;
-const T={".html":"text/html",".js":"text/javascript",".css":"text/css",".png":"image/png",".woff2":"font/woff2",".webp":"image/webp",".json":"application/json",".webmanifest":"application/manifest+json"};
+const T={".html":"text/html",".svg":"image/svg+xml",".js":"text/javascript",".css":"text/css",".png":"image/png",".woff2":"font/woff2",".webp":"image/webp",".json":"application/json",".webmanifest":"application/manifest+json"};
 let ver=null,bien=0,mal=0;const ok=(c,t)=>{c?bien++:(mal++,console.log("✗ "+t))};
 const DIA=864e5,hace=n=>Date.now()-n*DIA;
 (async()=>{
@@ -24,6 +24,13 @@ const DIA=864e5,hace=n=>Date.now()-n*DIA;
  // Sin nada: cinco ejercicios sin empezar
  ok((await p.$$(".ej.k-nuevo,.fila-ej.k-nuevo")).length===5&&(await p.$$(".fila-ej")).length===4,"cinco ejercicios sin empezar: uno en la portada y cuatro en la lista");
  ok((await p.$$("#app .btn.pri")).length===1,"un solo botón principal en Hoy");ok(await p.evaluate(()=>{const i=document.querySelector(".hero");return i.complete&&i.naturalWidth===1200}),"la ilustración se ve");
+ ok(await p.getAttribute("html","data-theme")==="dark","de fábrica, aspecto oscuro");
+ {const m=await p.evaluate(async()=>{const r=[];for(const e of document.querySelectorAll(".pic")){const s=getComputedStyle(e),u=(s.maskImage||s.webkitMaskImage).match(/url\("([^"]+)"\)/);r.push(!!u&&(await fetch(u[1])).ok&&e.getBoundingClientRect().width>=48)}return r});ok(m.length===4&&m.every(Boolean),"los iconos de los ejercicios cargan y miden 48 px: "+m)}
+ ok(await p.evaluate(()=>[...document.querySelectorAll("#app *")].every(e=>getComputedStyle(e).borderTopStyle!=="dashed")),"sin bordes discontinuos");
+ ok((await p.$$(".dias i")).length===7,"la semana tiene siete días");
+ await p.evaluate(()=>{localStorage["fitness.v1.pref"]='{"theme":"auto","series":5}'});await p.reload();ok(await p.getAttribute("html","data-theme")==="dark","el «automático» de fábrica de antes pasa a oscuro");
+ await p.click('[data-tab="ajustes"]');ok(await p.$('[data-pref="series"][data-v="5"][aria-pressed="true"]'),"y conserva los demás ajustes");await p.click('[data-pref="theme"][data-v="auto"]');await p.reload();ok(!(await p.getAttribute("html","data-theme")),"si se elige automático, sigue al móvil");
+ await p.evaluate(()=>localStorage.removeItem("fitness.v1.pref"));await p.reload();
  await p.click('[data-dest="dominadas"]');ok(/dominadas/i.test(await txt(p,".ej h2"))&&/dominadas/.test(await p.getAttribute(".hero","src"))&&(await p.$$(".fila-ej")).length===4,"tocar un ejercicio de la lista lo pone en la portada");await p.reload();await foto(p,"hoy-vacio");
  for(const th of ["light","dark"])for(const t of ["hoy","cal","progreso","ajustes"]){await p.click('[data-tab="ajustes"]');await p.click(`[data-pref="theme"][data-v="${th}"]`);await p.click(`[data-tab="${t}"]`);await axe(p,t+" vacío "+th)}
  await p.click('[data-tab="ajustes"]');await p.click('[data-pref="theme"][data-v="light"]');await p.click('[data-tab="hoy"]');
@@ -78,15 +85,20 @@ const DIA=864e5,hace=n=>Date.now()-n*DIA;
  // Calendario y racha
  o={v:1,E:{flexiones:{base:15},plancha:{base:30}},log:[10,5,2,0].map(n=>({t:hace(n),ej:"flexiones",plan:[15,15,15,15],hechas:[15,15,15,15]})).concat([{t:hace(0)+1,ej:"plancha",plan:[120],hechas:[40],prueba:true}])};
  await pon(p,o);ok(/Racha: 3 días/.test(await txt(p,".racha"))&&/1 día esta semana|[2-7] días esta semana/.test(await txt(p,".semana")),"racha de 3 (se corta con más de 3 días sin entrenar)");
- await p.click('[data-tab="cal"]');ok(/★FP/.test(await txt(p,".cd.si.hoy")),"hoy: prueba, flexiones y plancha");await axe(p,"calendario");await foto(p,"calendario");
+ await p.click('[data-tab="cal"]');ok(/★/.test(await txt(p,".cd.si.hoy"))&&(await p.$$(".cd.si.hoy .pts i")).length===2&&/Flexiones, Plancha; con prueba de Plancha/.test(await p.evaluate(()=>document.querySelector(".cd.si.hoy").textContent)),"hoy: prueba y dos puntos, flexiones y plancha");ok(await p.$$eval(".cd.si:not(.hoy)",l=>l.every(e=>e.querySelector(".pic.sil"))),"un solo ejercicio: su silueta");await axe(p,"calendario");await foto(p,"calendario");
  ok(/3\s*racha actual/.test(await txt(p,".tres"))&&/3\s*mejor racha/.test(await txt(p,".tres")),"calendario: racha actual y mejor racha");
  await p.click(".cd.si.hoy");ok((await p.$$("#sheet .reg")).length===2,"el día enseña lo que se hizo");await axe(p,"hoja día");await p.click(".xbtn");
  ok(await p.isDisabled('[data-a="mes-sig"]'),"no pasa del mes actual");const m0=await txt(p,"#cal-t");await A(p,"mes-ant");ok(await txt(p,"#cal-t")!==m0&&await p.isEnabled('[data-a="mes-sig"]'),"mes anterior");await A(p,"mes-sig");ok(await txt(p,"#cal-t")===m0,"y vuelve");
+ await A(p,"leyenda");ok(/se corta si pasan más de 3/.test(await txt(p,"#sheet")),"la explicación está en el botón de información");await axe(p,"leyenda");await p.click(".xbtn");
+ await A(p,"ver-anio");ok((await p.$$(".ma")).length===12&&await p.$(".ma .n2"),"vista de año: doce meses, y hoy cuenta dos ejercicios");
+ {const dias=await p.evaluate(()=>[...new Set(JSON.parse(localStorage["fitness.v1"]).log.map(r=>new Date(r.t)).filter(d=>d.getFullYear()===new Date().getFullYear()).map(d=>d.toDateString()))].length);ok(await p.$$eval(".ma .cu i",l=>l.filter(e=>/n[123]/.test(e.className)).length)===dias&&new RegExp("^"+dias+"\\s").test((await txt(p,".tres")).trim()),"el año cuenta "+dias+" días")}
+ await axe(p,"año");await foto(p,"anio");ok(await p.isDisabled('[data-a="anio-sig"]'),"no pasa del año actual");await A(p,"anio-ant");ok(await txt(p,"#cal-t")===String(new Date().getFullYear()-1)&&!(await p.$(".ma:disabled")),"año anterior");
+ await p.click('[data-mes="2"]');ok(/marzo de/i.test(await txt(p,"#cal-t"))&&(await txt(p,"#cal-t")).includes(String(new Date().getFullYear()-1)),"tocar un mes lo abre: "+await txt(p,"#cal-t"));await p.click('[data-tab="cal"]');
  {const o2={...o,log:[30,28,26,24,22].map(n=>({t:hace(n),ej:"flexiones",plan:[15,15,15,15],hechas:[15,15,15,15]})).concat(o.log)};await pon(p,o2);await p.click('[data-tab="cal"]');ok(/3\s*racha actual/.test(await txt(p,".tres"))&&/5\s*mejor racha/.test(await txt(p,".tres")),"la mejor racha recuerda una racha antigua más larga");await pon(p,o)}
  // Progreso
  await p.click('[data-tab="progreso"]');ok(/240/.test(await txt(p,".cifras"))&&(await p.$$(".reg")).length===4&&await txt(p,".record b")==="15","progreso de flexiones");
- ok(/Insignias: 1 de 7/.test(await txt(p,"#app"))&&await p.$(".evo svg")&&/0 %\s*desde el primer día/.test(await txt(p,".cifras")),"insignias, evolución y mejora");
- ok(await p.evaluate(()=>new Set([...document.querySelectorAll("[data-ejp]")].map(b=>b.getBoundingClientRect().top)).size===1),"los ejercicios de Progreso caben en una fila");await axe(p,"progreso");await foto(p,"progreso");
+ ok(/Insignias: 1 de 7/.test(await txt(p,"#app"))&&await p.$(".evo svg")&&/0 %\s*desde el primer día/.test(await txt(p,".comp")),"insignias, evolución y mejora");
+ ok(await p.evaluate(()=>new Set([...document.querySelectorAll("[data-ejp]")].map(b=>b.getBoundingClientRect().top)).size===1),"los ejercicios de Progreso caben en una fila");ok(/Abdominales/.test(await txt(p,'[data-ejp="abdominales"]')),"cada icono de Progreso lleva su nombre");await axe(p,"progreso");await foto(p,"progreso");
  await p.click('[data-ejp="plancha"]');ok(/0:40/.test(await txt(p,".record")),"progreso de plancha");await p.click("[data-borra]");await A(p,"si");ok(/Aquí verás/.test(await txt(p,"#app")),"borrar un registro");
  // Ajustes: series, ejercicio oculto, meta y series a mano, fuentes
  await p.click('[data-tab="ajustes"]');await p.click('[data-sw="tic"]');ok(await p.getAttribute('[data-sw="tic"]',"aria-checked")==="false"&&await p.evaluate(()=>JSON.parse(localStorage["fitness.v1.pref"]).tic===false),"interruptor de sonido al contar");await p.click('[data-sw="tic"]');
@@ -128,9 +140,16 @@ const DIA=864e5,hace=n=>Date.now()-n*DIA;
  // 320 px con letra muy grande: nada se sale de su tarjeta ni hace falta desplazar de lado
  p=await nueva({viewport:{width:320,height:568}});await p.evaluate(()=>{localStorage["fitness.v1.pref"]='{"fs":"xl"}'});
  await pon(p,{v:1,E:{flexiones:{base:15},dominadas:{base:5},plancha:{base:30}},log:[{t:hace(0),ej:"flexiones",plan:[15,15,15,15],hechas:[15,15,15,15]},{t:hace(1),ej:"dominadas",plan:[5,5,5,5],hechas:[5,5,5,5]}]});
- const dentro=()=>p.evaluate(()=>[...document.querySelectorAll("#app .chip,#app .fila-ej>*,#app .ej-c>*,#app .seg button,#app .tres>div,#app .cifras>div,#app [data-ejp]")].filter(e=>{const r=e.getBoundingClientRect(),c=e.closest(".portada,.lista,.card,#app").getBoundingClientRect();return r.left<c.left-.5||r.right>c.right+.5}).map(e=>e.outerHTML.slice(0,60)));
- for(const t of ["hoy","cal","progreso","ajustes"]){await p.click(`[data-tab="${t}"]`);await axe(p,t+" 320 xl");const f=await dentro();ok(!f.length,t+" a 320 px: nada sobresale "+f)}
- await p.click('[data-tab="hoy"]');ok(await p.$(".k-hecho .ins")&&await p.$(".k-descansa .ins")||await p.$(".ej.k-descansa"),"hecho y descanso llevan su icono, no solo el color");await foto(p,"320-hoy");await p.context().close();
+ const dentro=()=>p.evaluate(()=>[...document.querySelectorAll("#app .chip,#app .fila-ej>*,#app .ej-c>*,#app .seg button,#app .tres>div,#app .cifras>div,#app [data-ejp],#app .ma")].filter(e=>{const r=e.getBoundingClientRect(),c=e.closest(".portada,.lista,.card,#app").getBoundingClientRect();return r.left<c.left-.5||r.right>c.right+.5}).concat([...document.querySelectorAll("#app [data-ejp] span,#app .ma-t,#app .sem-c,#app .fe-n>b,#tabs button")].filter(e=>e.scrollWidth>e.clientWidth+1||e.closest("button")&&e.getBoundingClientRect().width>e.closest("button").getBoundingClientRect().width+.5)).map(e=>e.outerHTML.slice(0,60)));
+ for(const t of ["hoy","cal","progreso","ajustes"]){await p.click(`[data-tab="${t}"]`);await axe(p,t+" 320 xl");const f=await dentro();ok(!f.length,t+" a 320 px: nada sobresale "+f);await foto(p,"320-"+t);if(t==="cal"){await A(p,"ver-anio");await axe(p,"año 320 xl");const g=await dentro();ok(!g.length,"año a 320 px: nada sobresale "+g)}}
+ await p.click('[data-tab="hoy"]');ok(await p.$(".k-hecho .est svg")&&await p.$(".k-descansa .est svg"),"hecho y descanso llevan su icono, no solo el color");await foto(p,"320-hoy");await p.context().close();
+ // Con datos, en claro y en oscuro; el botón principal, a la vista en un iPhone SE con los cinco ejercicios
+ for(const th of ["dark","light"]){p=await nueva({viewport:{width:375,height:667}});await p.evaluate(t=>{localStorage["fitness.v1.pref"]=JSON.stringify({v:2,theme:t})},th);
+  const E={},log=[];["flexiones","dominadas","abdominales","sentadillas","plancha"].forEach((e,i)=>{const x=e==="plancha"?30:10+i;E[e]={base:x};log.push({t:hace(40-i),ej:e,plan:[50],hechas:[x],prueba:true});for(let n=0;n<8;n++)log.push({t:hace(30-n*3-(i%2))+i,ej:e,plan:[x,x,x,x],hechas:[x,x,x,x+n]})});log.push({t:hace(0),ej:"dominadas",plan:[11],hechas:[19],prueba:true},{t:hace(1),ej:"abdominales",plan:[12,12],hechas:[12,12]});
+  await pon(p,{v:1,E,log});for(const t of ["hoy","cal","progreso","ajustes"]){await p.click(`#tabs [data-tab="${t}"]`);await axe(p,t+" con todo "+th);await foto(p,"todo-"+t+"-"+th);if(CAP&&/prog|aj/.test(t))await p.screenshot({path:`${CAP}/largo-${t}-${th}.png`,fullPage:true})}
+  await p.click('#tabs [data-tab="cal"]');await A(p,"ver-anio");await axe(p,"año con todo "+th);await foto(p,"todo-anio-"+th);await p.click('#tabs [data-tab="hoy"]');
+  for(const id of Object.keys(E)){await mira(p,id);const v=await p.evaluate(()=>[document.querySelector(".ej .btn").getBoundingClientRect().bottom,document.querySelector("#tabs").getBoundingClientRect().top].map(Math.round));await foto(p,"se-"+id);ok(v[0]<=v[1],"iPhone SE: el botón de "+id+" se ve sin bajar "+v)}
+  await p.context().close()}
  // Escritorio: dos columnas
  p=await nueva({viewport:{width:1280,height:800}});await pon(p,base({}));ok(await p.evaluate(()=>{const a=document.querySelector(".portada").getBoundingClientRect(),b=document.querySelector(".lista").getBoundingClientRect();return b.left>=a.right&&b.top<a.bottom}),"en escritorio, la lista va al lado de la portada");
  for(const t of ["hoy","cal","progreso","ajustes"]){await p.click(`[data-tab="${t}"]`);await axe(p,t+" escritorio")}await foto(p,"escritorio");await p.context().close();
