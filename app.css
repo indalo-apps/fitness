@@ -354,3 +354,13 @@ button.cd{width:100%}
 .llega .dias .si s,.llega .ok .esc{animation:brota .4s ease-out both}
 .llega .lin{animation:dibuja .8s ease-out both}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.disco:active{transform:none}}
+/* Programa por niveles */
+.pasos.pg{margin:10px 0 6px}
+.ses-p{margin-top:8px}.ses-p .fila{padding:10px 8px;border-radius:0}
+.ses-p .plan{font:800 1.35rem/1.15 var(--num);margin:2px 0;white-space:normal}
+.ses-p small b{display:inline;font-weight:800;color:var(--text)}
+.ses-p [aria-pressed="true"]{background:var(--card2);border-radius:12px;border-top-color:transparent}
+.rd{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ctl)}
+[aria-pressed="true"]>.rd{border:7px solid var(--text)}
+.pila.fija{position:sticky;bottom:calc(-20px - var(--safe-b));background:var(--card);margin:0 -18px;padding:12px 18px calc(20px + var(--safe-b));margin-bottom:calc(-20px - var(--safe-b));border-top:1px solid var(--line)}
+.sheet:has(.fija){scroll-padding-bottom:150px}

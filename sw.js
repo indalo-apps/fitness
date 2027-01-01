@@ -2,8 +2,8 @@
 // Service worker de Fitness: permite usarla sin conexión.
 // CACHE y PRECACHE los escribe «node herramientas/sellar.js» a partir del contenido de los archivos:
 // al cambiar algo cambia el nombre de la caché y se borra la anterior.
-const CACHE = "fitness-2.3-100cf22b";
-const PRECACHE = ["./","index.html","app.css?r=c9226e0e","app.js?r=c9226e0e","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/barlow-condensed-latin-600-normal.woff2","fuentes/barlow-condensed-latin-800-normal.woff2","fuentes/barlow-condensed-latin-800-italic.woff2","img/flexiones.webp","img/dominadas.webp","img/abdominales.webp","img/sentadillas.webp","img/plancha.webp","img/ic/flexiones.svg","img/ic/flexiones-silueta.svg","img/ic/dominadas.svg","img/ic/dominadas-silueta.svg","img/ic/abdominales.svg","img/ic/abdominales-silueta.svg","img/ic/sentadillas.svg","img/ic/sentadillas-silueta.svg","img/ic/plancha.svg","img/ic/plancha-silueta.svg"];
+const CACHE = "fitness-2.4-8db8dfd7";
+const PRECACHE = ["./","index.html","app.css?r=e42a8284","app.js?r=e42a8284","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/barlow-condensed-latin-600-normal.woff2","fuentes/barlow-condensed-latin-800-normal.woff2","fuentes/barlow-condensed-latin-800-italic.woff2","img/flexiones.webp","img/dominadas.webp","img/abdominales.webp","img/sentadillas.webp","img/plancha.webp","img/ic/flexiones.svg","img/ic/flexiones-silueta.svg","img/ic/dominadas.svg","img/ic/dominadas-silueta.svg","img/ic/abdominales.svg","img/ic/abdominales-silueta.svg","img/ic/sentadillas.svg","img/ic/sentadillas-silueta.svg","img/ic/plancha.svg","img/ic/plancha-silueta.svg"];
 const CRITICOS = n => n === "./" || n === "index.html" || /^(app\.css|app\.js)\?r=/.test(n);
 
 self.addEventListener("install", e => {

@@ -2,9 +2,9 @@
 "use strict";
 const VERSION=document.querySelector('meta[name="app-version"]').content;
 const REPO="https://github.com/indalo-apps/fitness";
-const NOVEDADES=[["2.3",["💪 Dominadas desde cero: si aún no te sale ninguna, la app te pone negativas para conseguir la primera.","⏱️ Series y descanso propios para cada ejercicio, en Ajustes › Ejercicios.","📈 Cada ejercicio sube a su ritmo: las dominadas, más despacio; abdominales y sentadillas, en proporción."]],["2.2",["😌 Los días de descanso, Hoy dice que descansas y qué toca después. Al terminar lo del día, también.","🎯 Debajo de tus series ves cuánto falta para subir.","✍️ Toca el número de una serie para escribirlo, sin ir de uno en uno. La plancha se escribe en minutos y segundos.","🏋️ Instrucciones propias de cada ejercicio, y una explicación antes de tu primera prueba.","🗓️ Calendario: toca cualquier día para apuntar un entrenamiento o corregirlo, y cada día dice con su inicial qué hiciste.","📈 Progreso más corto, con las sesiones antes que las insignias."]],["2.1",["💪 Iconos nuevos de los cinco ejercicios, con el mismo deportista de las ilustraciones.","🌙 El aspecto oscuro es ahora el principal. En Ajustes puedes elegir claro o automático.","🏠 Hoy: la semana, más grande; cada ejercicio de la lista lleva a la derecha su estado.","🗓️ Calendario: vista de todo el año, un punto por ejercicio y la explicación en el botón de información.","📈 Progreso: nombre bajo cada icono, comparación entre el primer día y tu mejor marca, e insignias en forma de escudo.","📲 Icono nuevo de la app: un brazo en negro y oro. El iPhone conserva el antiguo si ya la tenías instalada."]],["2.0",["🎨 Diseño nuevo, deportivo: negro y amarillo, con una ilustración de cada ejercicio.","🏠 Hoy enseña de un vistazo la semana y lo que toca, con un solo botón para empezar. Toca otro ejercicio de la lista para ponerlo arriba.","⏱️ En la sesión: cuenta atrás de 3 segundos, anillo de progreso y resumen al terminar.","📈 Progreso con récord, evolución, mejora desde la primera prueba e insignias, y Calendario con tu mejor racha."]],["1.0",["💪 Primera versión de Fitness, que sigue donde lo dejó Flexiones.","🎯 Series a tu medida: una prueba de máximo decide cuántas haces, y lo que consigues cada día ajusta el plan.","🗓️ Calendario con tus días de entrenamiento y tu racha.","➕ Cinco ejercicios: flexiones, dominadas, abdominales, sentadillas y plancha."]]];
+const NOVEDADES=[["2.4",["🪜 Programa por niveles para las flexiones: 54 sesiones para llegar a 20, 50 y 100 seguidas, con sus series y sus descansos.","🔀 Es opcional: elígelo en Ajustes › Ejercicios › Flexiones. Puedes empezar por cualquier sesión y volver a las series a tu medida cuando quieras."]],["2.3",["💪 Dominadas desde cero: si aún no te sale ninguna, la app te pone negativas para conseguir la primera.","⏱️ Series y descanso propios para cada ejercicio, en Ajustes › Ejercicios.","📈 Cada ejercicio sube a su ritmo: las dominadas, más despacio; abdominales y sentadillas, en proporción."]],["2.2",["😌 Los días de descanso, Hoy dice que descansas y qué toca después. Al terminar lo del día, también.","🎯 Debajo de tus series ves cuánto falta para subir.","✍️ Toca el número de una serie para escribirlo, sin ir de uno en uno. La plancha se escribe en minutos y segundos.","🏋️ Instrucciones propias de cada ejercicio, y una explicación antes de tu primera prueba.","🗓️ Calendario: toca cualquier día para apuntar un entrenamiento o corregirlo, y cada día dice con su inicial qué hiciste.","📈 Progreso más corto, con las sesiones antes que las insignias."]],["2.1",["💪 Iconos nuevos de los cinco ejercicios, con el mismo deportista de las ilustraciones.","🌙 El aspecto oscuro es ahora el principal. En Ajustes puedes elegir claro o automático.","🏠 Hoy: la semana, más grande; cada ejercicio de la lista lleva a la derecha su estado.","🗓️ Calendario: vista de todo el año, un punto por ejercicio y la explicación en el botón de información.","📈 Progreso: nombre bajo cada icono, comparación entre el primer día y tu mejor marca, e insignias en forma de escudo.","📲 Icono nuevo de la app: un brazo en negro y oro. El iPhone conserva el antiguo si ya la tenías instalada."]],["2.0",["🎨 Diseño nuevo, deportivo: negro y amarillo, con una ilustración de cada ejercicio.","🏠 Hoy enseña de un vistazo la semana y lo que toca, con un solo botón para empezar. Toca otro ejercicio de la lista para ponerlo arriba.","⏱️ En la sesión: cuenta atrás de 3 segundos, anillo de progreso y resumen al terminar.","📈 Progreso con récord, evolución, mejora desde la primera prueba e insignias, y Calendario con tu mejor racha."]],["1.0",["💪 Primera versión de Fitness, que sigue donde lo dejó Flexiones.","🎯 Series a tu medida: una prueba de máximo decide cuántas haces, y lo que consigues cada día ajusta el plan.","🗓️ Calendario con tus días de entrenamiento y tu racha.","➕ Cinco ejercicios: flexiones, dominadas, abdominales, sentadillas y plancha."]]];
 // Ejercicios. t: se mide en segundos. Las metas de fábrica se cambian en Ajustes
-const EJ={flexiones:{n:"Flexiones",una:"flexión",varias:"flexiones",meta:50},
+const EJ={flexiones:{n:"Flexiones",una:"flexión",varias:"flexiones",meta:50,prog:true},
   dominadas:{n:"Dominadas",una:"dominada",varias:"dominadas",meta:10,neg:true},
   abdominales:{n:"Abdominales",una:"abdominal",varias:"abdominales",meta:50},
   sentadillas:{n:"Sentadillas",una:"sentadilla",varias:"sentadillas",meta:50},
@@ -16,6 +16,21 @@ const IDS=Object.keys(EJ),SERIES=[3,4,5],DESCANSOS=[30,45,60,90,120,180];
 const PARTE=.75,SUBE=3,SUBE_L=5,DIEZ=.1,BAJA=2,CADA=14,SOBRA=3;
 // Negativas (sin ninguna dominada): series de NEG_N, bajando en estos segundos
 const NEG=[3,5,7],NEG_N=3;
+// Programa por niveles de flexiones (ver Método y fuentes): m, las seguidas que se buscan; d, el día de cada sesión; s, sus series; p, los segundos de descanso tras cada serie
+const PROG=[
+  {m:20,d:[1,2,3,4,6,8,9,10,12,14],
+   s:[[2,3,4,3,2],[3,4,4,3,2],[4,4,3,5,4],[5,6,6,4,4],[7,6,6,5,3],[8,8,6,7,6],[10,6,10,8,6],[12,8,8,10,8],[14,10,14,8,8],[20]],
+   p:[[60,60,60,60],[60,60,60,60],[60,60,60,60],[90,90,90,90],[90,90,90,90],[90,90,90,90],[120,120,120,120],[120,120,120,120],[120,120,120,120],[]]},
+  {m:50,d:[1,3,5,8,10,12,15,17,19,22,24,26,29,31,33,36,38,40,43],
+   s:[[16,12,14,10,10],[16,16,12,11,10],[18,16,12,12,10],[20,16,14,12,12],[22,12,18,12,12],[24,20,16,12,8],[26,20,14,12,10],[28,22,14,12,10],[28,22,14,12,12],[30,20,20,10,10],[32,20,18,10,12],[32,22,18,14,10],[34,18,20,16,12],[34,20,18,16,12],[36,22,16,16,14],[38,24,18,14,12],[38,22,16,20,12],[40,18,24,16,16],[50]],
+   p:[[90,90,90,90],[90,90,90,90],[90,90,90,90],[90,90,90,90],[90,90,90,90],[120,120,120,120],[120,120,120,120],[120,120,120,120],[120,120,120,120],[120,120,120,120],[120,120,120,120],[120,120,120,120],[120,120,120,120],[180,180,180,180],[180,180,180,180],[180,180,180,180],[180,180,180,180],[180,180,180,180],[]]},
+  {m:100,d:[1,3,5,8,10,12,15,17,19,22,24,26,29,31,33,36,38,40,43,45,47,50,52,54,57],
+   s:[[34,24,22,20,18],[36,26,22,22,14],[38,26,22,22,14],[40,26,24,18,16],[40,28,24,18,16],[42,24,22,22,18],[46,26,24,20,16],[46,26,24,20,18],[48,26,26,20,16],[50,28,24,20,18],[50,26,26,22,18],[52,26,26,22,18],[54,28,24,22,18],[56,28,24,22,18],[58,28,24,22,18],[60,26,24,24,20],[62,30,24,22,18],[64,30,24,20,20],[66,30,24,22,20],[68,30,24,22,20],[70,32,24,22,18],[74,32,28,18,18],[76,32,24,20,20],[78,32,26,20,18],[100]],
+   p:[[90,90,120,120],[120,90,90,90],[180,180,90,60],[180,120,180,90],[120,180,240,120],[120,180,240,180],[240,240,240,120],[240,240,240,180],[240,240,240,120],[240,240,240,120],[240,240,240,180],[240,240,240,180],[180,240,240,240],[240,240,240,240],[240,240,240,180],[240,240,240,180],[240,240,240,240],[240,240,240,240],[240,240,240,240],[240,240,240,240],[240,240,240,180],[240,240,240,240],[240,240,240,240],[240,240,240,240],[]]}];
+const pgOk=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isInteger)&&!!PROG[a[0]-1]&&!!PROG[a[0]-1].s[a[1]];
+const pgS=a=>PROG[a[0]-1].s[a[1]],pgN=a=>PROG[a[0]-1].s.length;
+// Días hasta la sesión siguiente: los de la tabla; entre niveles, dos
+const pgEspera=a=>{const d=PROG[a[0]-1].d;return a[1]+1<d.length?d[a[1]+1]-d[a[1]]:2};
 const AVISO="Esta app es una ayuda para llevar la cuenta y puede contener errores. No es consejo médico. Si tienes una lesión, un problema de corazón o llevas mucho sin hacer ejercicio, consulta antes con tu médico. Para si notas dolor, mareo o presión en el pecho.";
 
 /* ===================== DATOS ===================== */
@@ -35,11 +50,12 @@ const hacenFalta=(id,b)=>id!=="flexiones"&&salto(id,b)/b>DIEZ?SUBE_L:SUBE;
 // En la última serie, a partir de cuántas de más se considera que sobra
 const deMas=(id,b)=>id==="dominadas"?2:SOBRA*(EJ[id].t?Math.min(5,salto(id,b)):1);
 function reg(r){if(!r||!EJ[r.ej])return null;const m=tope(r.ej),h=lista(r.hechas,m),q=lista(r.plan,m);
-  return h&&q&&Number.isFinite(r.t)&&r.t>0&&r.t<4e12?{t:Math.round(r.t),ej:r.ej,plan:q,hechas:h,...(r.prueba===true?{prueba:true}:{}),...(r.ej==="dominadas"&&!r.prueba&&NEG.includes(r.neg)?{neg:r.neg}:{}),...(Array.isArray(r.a)&&(r.a.length===4||r.a.length===5)?{a:[ent(r.a[0],0,m,0),ent(r.a[1],0,SUBE_L-1,0),ent(r.a[2],0,SUBE_L-1,0),ent(r.a[3],0,BAJA-1,0),EJ[r.ej].neg&&NEG.includes(r.a[4])?r.a[4]:0]}:{})}:null}
+  return h&&q&&Number.isFinite(r.t)&&r.t>0&&r.t<4e12?{t:Math.round(r.t),ej:r.ej,plan:q,hechas:h,...(r.prueba===true?{prueba:true}:{}),...(r.ej==="dominadas"&&!r.prueba&&NEG.includes(r.neg)?{neg:r.neg}:{}),...(EJ[r.ej].prog&&!r.prueba&&pgOk(r.pg)?{pg:r.pg.slice()}:{}),...(Array.isArray(r.a)&&[4,5,7].includes(r.a.length)?{a:[ent(r.a[0],0,m,0),ent(r.a[1],0,SUBE_L-1,0),ent(r.a[2],0,SUBE_L-1,0),ent(r.a[3],0,BAJA-1,0),EJ[r.ej].neg&&NEG.includes(r.a[4])?r.a[4]:0,...(EJ[r.ej].prog&&pgOk(r.a.slice(5))?r.a.slice(5):[0,0])]}:{})}:null}
 function normaliza(o){o=o&&typeof o==="object"?o:{};const E={},oe=o.E&&typeof o.E==="object"?o.E:{};
   IDS.forEach(id=>{const e=oe[id]&&typeof oe[id]==="object"?oe[id]:{},m=tope(id);
     const neg=EJ[id].neg&&NEG.includes(e.neg)?e.neg:0; // neg: segundos de bajada, si aún se hacen negativas
-    E[id]={base:neg?NEG_N:ent(e.base,0,m,0),bien:ent(e.bien,0,SUBE_L-1,0),sobra:ent(e.sobra,0,SUBE_L-1,0),mal:ent(e.mal,0,BAJA-1,0),neg,
+    const pg=EJ[id].prog&&pgOk([e.niv,e.ses]); // niv y ses: nivel y sesión del programa (niv 0: series a medida)
+    E[id]={niv:pg?e.niv:0,ses:pg?e.ses:0,base:neg?NEG_N:ent(e.base,0,m,0),bien:ent(e.bien,0,SUBE_L-1,0),sobra:ent(e.sobra,0,SUBE_L-1,0),mal:ent(e.mal,0,BAJA-1,0),neg,
       series:SERIES.includes(e.series)?e.series:0,descanso:DESCANSOS.includes(e.descanso)?e.descanso:0, // 0: los de todos
       meta:ent(e.meta,1,m,EJ[id].meta),ver:e.ver!==false}});
   return {v:1,E,log:(Array.isArray(o.log)?o.log:[]).map(reg).filter(Boolean).sort((a,b)=>a.t-b.t)}}
@@ -59,13 +75,15 @@ function limpiaPref(o){o=o&&typeof o==="object"?o:{};const p={...PREF0};
   p.copiaT=Number.isFinite(o.copiaT)&&o.copiaT>0?o.copiaT:0;return p}
 let PREF=limpiaPref(store.get(KEY+".pref",null));
 const serDe=id=>S.E[id].series||PREF.series,descDe=id=>S.E[id].descanso||PREF.descanso;
+// pgDe: la sesión del programa que toca, o null. listo: ya tiene series, a medida o del programa
+const pgDe=id=>S.E[id].niv?[S.E[id].niv,S.E[id].ses]:null,listo=id=>!!(S.E[id].base||S.E[id].niv);
 const guarda=()=>store.set(KEY,S),guardaPref=()=>store.set(KEY+".pref",PREF);
 // C: lo que se está haciendo; se guarda a cada paso para poder seguirlo si se cierra la app
 function leeCurso(){const c=store.get(KEY+".curso",null);if(!c||!EJ[c.ej])return null;const m=tope(c.ej),p=lista(c.plan,m),pr=c.prueba===true;
   if(!p||!["serie","descanso","fin"].includes(c.fase)||pr&&(p.length!==1||c.fase==="descanso"))return null;
   const h=(Array.isArray(c.hechas)?c.hechas:[]).slice(0,p.length).map(n=>ent(n,0,m,0));
   if(c.fase==="fin"?h.length!==p.length:h.length>=p.length)return null;if(c.fase==="descanso"&&!h.length)return null;
-  return {ej:c.ej,plan:p,hechas:h,fase:c.fase,cuenta:c.fase==="serie"?ent(c.cuenta,0,m,0):0,hasta:+c.hasta||0,total:ent(c.total,1,3600,60),ini:0,...(c.fase==="fin"&&c.fin>0&&c.fin<=Date.now()?{fin:Math.round(c.fin)}:{}),...(pr?{prueba:true}:{}),...(!pr&&c.ej==="dominadas"&&NEG.includes(c.neg)?{neg:c.neg}:{})}}
+  return {ej:c.ej,plan:p,hechas:h,fase:c.fase,cuenta:c.fase==="serie"?ent(c.cuenta,0,m,0):0,hasta:+c.hasta||0,total:ent(c.total,1,3600,60),ini:0,...(c.fase==="fin"&&c.fin>0&&c.fin<=Date.now()?{fin:Math.round(c.fin)}:{}),...(pr?{prueba:true}:{}),...(!pr&&c.ej==="dominadas"&&NEG.includes(c.neg)?{neg:c.neg}:{}),...(!pr&&EJ[c.ej].prog&&pgOk(c.pg)&&pgS(c.pg).join()===p.join()?{pg:c.pg}:{})}}
 let C=leeCurso(),enSesion=false;
 const guardaC=()=>C?store.set(KEY+".curso",C):store.del(KEY+".curso");
 
@@ -103,17 +121,25 @@ function racha(){const ds=[...new Set(S.log.map(r=>+ini(r.t)))].sort((a,b)=>b-a)
   let n=1;for(let i=1;i<ds.length&&Math.round((ds[i-1]-ds[i])/864e5)<=4;i++)n++;return n}
 // La racha más larga que ha habido, con la misma regla
 function mejorRacha(){const ds=[...new Set(S.log.map(r=>+ini(r.t)))].sort((a,b)=>a-b);let m=0,n=0;ds.forEach((d,i)=>{n=i&&Math.round((d-ds[i-1])/864e5)<=4?n+1:1;m=Math.max(m,n)});return m}
+// Cuántos días van de lo último que se hizo a lo siguiente: dos o, en el programa, los de su tabla
+const espera=id=>{const u=de(id).pop();return u&&u.pg&&S.E[id].niv?pgEspera(u.pg):2};
 // Qué toca hoy en un ejercicio: un día sí y otro no, y prueba cada dos semanas
 function estado(id){const e=S.E[id],l=de(id),u=l[l.length-1],p=l.filter(r=>r.prueba).pop();
-  if(!e.base)return {k:"nuevo",t:"Sin empezar"};
+  if(!listo(id))return {k:"nuevo",t:"Sin empezar"};
   const d=u?haceDias(u.t):99;
   if(d<=0)return {k:"hecho",t:"Hecho hoy"};
-  if(d===1)return {k:"descansa",t:"Hoy descansas"};
-  if(!p||haceDias(p.t)>=CADA)return {k:"prueba",t:"Toca prueba"};
+  if(d<espera(id))return {k:"descansa",t:"Hoy descansas"};
+  if(!e.niv&&(!p||haceDias(p.t)>=CADA))return {k:"prueba",t:"Toca prueba"};
   return {k:"toca",t:"Hoy toca"}}
 // Lo que pasa con las series al guardar una sesión: sube, repite o baja
-function avance(id,plan,hechas,neg){const e={...S.E[id]},b=plan[0];let t="";
-  if(b!==e.base||(neg||0)!==e.neg)return {e,t};
+function avance(id,plan,hechas,neg,pg){const e={...S.E[id]},b=plan[0];let t="";
+  if(pg){const [n,s]=pg,z=pgN(pg);if(e.niv!==n||e.ses!==s)return {e,t};
+    if(!completo({plan,hechas}))t=`Sin completar: la próxima vez repites la sesión ${s+1}.`;
+    else if(s+1<z){e.ses++;t=`Sesión completa: la próxima es la ${s+2} de ${z}.`}
+    else if(n<PROG.length){e.niv++;e.ses=0;t=`Nivel ${n} superado. Ahora, el nivel ${n+1}: hasta ${PROG[n].m} flexiones seguidas.`}
+    else t=`Programa terminado: ${PROG[n-1].m} flexiones seguidas.`;
+    return {e,t}}
+  if(e.niv||b!==e.base||(neg||0)!==e.neg)return {e,t};
   const ok=completo({plan,hechas});
   if(neg){const i=NEG.indexOf(neg);
     if(ok){e.mal=0;e.bien++;if(e.bien<SUBE)t=`Sesión completa: ${e.bien} de ${SUBE} para el paso siguiente.`;
@@ -133,22 +159,24 @@ function aplicaPrueba(id,m){const e=S.E[id];
   if(!m&&EJ[id].neg&&(!e.base||e.neg||e.mal)){if(!e.neg){e.neg=NEG[0];e.base=NEG_N;e.bien=e.sobra=e.mal=0}
     return `De momento, negativas: ${serDe(id)} series de ${NEG_N}, bajando en ${e.neg} segundos.`}
   const c=base75(id,m),g=m>=e.meta?"¡Meta conseguida! ":e.neg?"¡Ya te salen dominadas! ":"";
+  if(e.niv){if(c>e.base)e.base=c;return `${g}Sigues con el programa.`}
   if(e.base&&!e.neg&&c<e.base&&!e.mal)return `${g}Sigues con ${num(id,e.base)} por serie.`;
   e.base=c;e.bien=e.sobra=e.mal=e.neg=0;return `${g}Tus series: ${num(id,c)}${m*PARTE<1?".":`, el 75 % de ${num(id,m)}.`}`}
 
 // Cómo estaban las series antes de guardar algo (r.a): si es lo último de ese ejercicio, borrarlo o corregirlo las devuelve ahí
-const foto=id=>{const e=S.E[id];return [e.base,e.bien,e.sobra,e.mal,e.neg]};
+const foto=id=>{const e=S.E[id];return [e.base,e.bien,e.sobra,e.mal,e.neg,e.niv,e.ses]};
 const ultimo=r=>{const l=de(r.ej);return !!r.a&&l[l.length-1].t===r.t};
-const vuelveA=r=>{const [base,bien,sobra,mal,neg]=r.a;Object.assign(S.E[r.ej],{base,bien,sobra,mal,neg:neg||0})};
+const vuelveA=r=>{const [base,bien,sobra,mal,neg,niv,ses]=r.a;Object.assign(S.E[r.ej],{base,bien,sobra,mal,neg:neg||0,niv:niv||0,ses:ses||0})};
 // Cuánto falta para subir
 function subir(id){const e=S.E[id];
+  if(e.niv){const P=PROG[e.niv-1];return e.ses+1<P.s.length?`Si la completas, pasas a la <b>sesión ${e.ses+2}</b>.`:e.niv<PROG.length?`Es la prueba del nivel: con <b>${P.m} seguidas</b>, pasas al <b>nivel ${e.niv+1}</b>.`:`Es la última: <b>${P.m} flexiones seguidas</b>.`}
   if(e.neg){const n=Math.max(1,SUBE-e.bien),i=NEG.indexOf(e.neg);return `${n===1?"Una sesión completa más":n+" sesiones completas más"} y ${i<NEG.length-1?`bajas en <b>${NEG[i+1]} segundos</b>`:"<b>repites la prueba</b>"}.`}
   const n=Math.max(1,hacenFalta(id,e.base)-e.bien),a=num(id,Math.min(tope(id),e.base+salto(id,e.base)));
   return n===1?`Una sesión completa más y subes a <b>${a}</b>.`:`${n} sesiones completas más y subes a <b>${a}</b>.`}
 // Lo siguiente que toca, cuando hoy no toca nada: dentro de cuántos días y qué ejercicios
-function proximo(v){const l=v.filter(id=>S.E[id].base).map(id=>({id,n:2-Math.max(0,haceDias(de(id).pop().t))})),n=Math.min(...l.map(x=>x.n));
+function proximo(v){const l=v.filter(listo).map(id=>({id,n:espera(id)-Math.max(0,haceDias(de(id).pop().t))})),n=Math.min(...l.map(x=>x.n));
   return {n,ids:l.filter(x=>x.n===n).map(x=>x.id)}}
-const enDias=n=>n===1?"Mañana":"Pasado mañana";
+const enDias=n=>n===1?"Mañana":n===2?"Pasado mañana":`Dentro de ${n} días`;
 const yLista=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 
 /* ===================== CAMPOS PARA ESCRIBIR ===================== */
@@ -183,9 +211,13 @@ const ESTI={toca:"punto",prueba:"estrella",hecho:"hecho",descansa:"pausa",nuevo:
 const chip=s=>`<span class="chip k-${s.k}">${ico(ESTI[s.k])}${s.t}</span>`;
 let tab="hoy",mes=null,anio=null,calV="mes",ejP="flexiones",todos=false,dest=null;
 const hero=id=>`<img class="hero h-${id}" src="img/${id}.webp" alt="" width="1200" height="400">`;
-const plan=id=>{const b=num(id,S.E[id].base);return `<b class="plan"><span aria-hidden="true">${serDe(id)} × ${b}</span><span class="sr">${serDe(id)} series de ${b}</span></b>`};
+const plan=id=>{if(S.E[id].niv)return `<b class="plan">Sesión ${S.E[id].ses+1}</b>`;const b=num(id,S.E[id].base);return `<b class="plan"><span aria-hidden="true">${serDe(id)} × ${b}</span><span class="sr">${serDe(id)} series de ${b}</span></b>`};
 const metaTxt=(id,pct)=>{const e=S.E[id],m=mejor(id);return `<p class="hint">${m>=e.meta?`<b>Meta conseguida:</b> ${pct?cant(id,m):num(id,m)}.`:m?`Mejor serie: <b>${num(id,m)}</b> de ${num(id,e.meta)}${pct?` (${Math.round(m/e.meta*100)} % de la meta)`:""}.`:`Meta: ${EJ[id].t?"aguantar "+mmss(e.meta):e.meta+" en una serie"}.`}</p>`};
-const metaBarra=id=>`<div class="meta" aria-hidden="true"><i style="width:${Math.min(100,Math.round(mejor(id)/S.E[id].meta*100))}%"></i></div>`;
+const barra=x=>`<div class="meta" aria-hidden="true"><i style="width:${Math.min(100,Math.round(x*100))}%"></i></div>`;
+const metaBarra=id=>barra(mejor(id)/S.E[id].meta);
+// El programa en Hoy: por dónde se va, las series y los descansos de la sesión
+const pausas=a=>!a.length?"Una sola serie, sin descansos":a.every(x=>x===a[0])?"Descansos de "+mmss(a[0]):"Descansos: "+a.map(mmss).join(" · ");
+const progHTML=pg=>{const P=PROG[pg[0]-1];return `${barra(pg[1]/P.s.length)}<ol class="pasos pg" aria-label="Series">${P.s[pg[1]].map(n=>`<li>${n}</li>`).join("")}</ol><p class="hint">${pausas(P.p[pg[1]])}.</p>`};
 // Los días de esta semana, de lunes a domingo
 function semana(){const hoy=ini(Date.now()),ds=new Set(S.log.map(r=>+ini(r.t))),D=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"],nom=[];let h="";
   for(let i=0;i<7;i++){const f=new Date(hoy);f.setDate(hoy.getDate()-(hoy.getDay()+6)%7+i);const si=ds.has(+f);if(si)nom.push(D[i]);h+=`<i class="${si?"si":""}${+f===+hoy?" hoy":""}">${"LMXJVSD"[i]}<s>${si?ico("hecho"):""}</s></i>`}
@@ -193,21 +225,22 @@ function semana(){const hoy=ini(Date.now()),ds=new Set(S.log.map(r=>+ini(r.t))),
 // El ejercicio de la portada: el que se ha tocado en la lista o, si no, el primero al que le toca
 const ORD={toca:0,prueba:0,nuevo:1,hecho:2,descansa:2};
 // null: hoy ya no toca nada de lo empezado (descanso o todo hecho), y la portada es el resumen del día
-const destacado=v=>{if(dest&&v.includes(dest))return dest;const id=v.slice().sort((a,b)=>ORD[estado(a).k]-ORD[estado(b).k])[0];return estado(id).k==="nuevo"&&v.some(x=>S.E[x].base)||ORD[estado(id).k]===2?null:id};
+const destacado=v=>{if(dest&&v.includes(dest))return dest;const id=v.slice().sort((a,b)=>ORD[estado(a).k]-ORD[estado(b).k])[0];return estado(id).k==="nuevo"&&v.some(x=>listo(x))||ORD[estado(id).k]===2?null:id};
 function resumenHTML(v){const de1=k=>v.filter(id=>estado(id).k===k).map(id=>EJ[id].n.toLowerCase()),h=de1("hecho"),d=de1("descansa"),p=proximo(v);
-  const pr=id=>{const u=de(id).filter(r=>r.prueba).pop();return !u||haceDias(u.t)+p.n>=CADA};
-  return `<div class="ej resumen"><div class="ej-c"><h2 tabindex="-1">${h.length?"Hecho por hoy":"Hoy descansas"}</h2></div><p>${h.length?`Has entrenado ${yLista(h)}.`:`Ayer entrenaste ${yLista(d)}.`}</p>
-  <div class="prox"><small>${enDias(p.n)}</small><ul>${p.ids.map(id=>`<li>${pic(id)}<b>${EJ[id].n}</b>${pr(id)?`<span class="plan">Prueba</span>`:plan(id)}</li>`).join("")}</ul></div>${v.some(id=>!S.E[id].base)?`<p class="hint">Si quieres empezar otro ejercicio, tócalo en la lista.</p>`:""}</div>`}
-function destHTML(id){const d=EJ[id],e=S.E[id],s=estado(id),sr=`<span class="sr"> de ${d.n}</span>`,cab=`<div class="ej-c"><h2>${d.n}</h2>${e.base?plan(id):""}</div><div class="ej-e">${chip(s)}${e.base?metaTxt(id):""}</div>`;
-  if(s.k==="nuevo")return `<div class="ej k-nuevo"><div class="ej-c"><h2>${d.n}</h2></div><p class="hint">${d.t?"Aguanta todo lo que puedas":"Haz todas las que puedas de una vez"} y la app calcula tus series.${d.neg?" Si no te sale ninguna, también tiene un programa para ti.":""}</p><button class="btn pri gr block" data-a="prueba" data-ej="${id}">${ico("play")}Hacer la prueba${sr}</button></div>`;
+  const pr=id=>{const u=de(id).filter(r=>r.prueba).pop();return !S.E[id].niv&&(!u||haceDias(u.t)+p.n>=CADA)};
+  return `<div class="ej resumen"><div class="ej-c"><h2 tabindex="-1">${h.length?"Hecho por hoy":"Hoy descansas"}</h2></div><p>${h.length?`Has entrenado ${yLista(h)}.`:v.filter(id=>estado(id).k==="descansa").every(id=>haceDias(de(id).pop().t)===1)?`Ayer entrenaste ${yLista(d)}.`:`Te toca descansar de ${yLista(d)}.`}</p>
+  <div class="prox"><small>${enDias(p.n)}</small><ul>${p.ids.map(id=>`<li>${pic(id)}<b>${EJ[id].n}</b>${pr(id)?`<span class="plan">Prueba</span>`:plan(id)}</li>`).join("")}</ul></div>${v.some(id=>!listo(id))?`<p class="hint">Si quieres empezar otro ejercicio, tócalo en la lista.</p>`:""}</div>`}
+const VERP=(c,t)=>`<button class="btn ${c}" data-a="programa">${t||"Ver el programa"}</button>`;
+function destHTML(id){const d=EJ[id],e=S.E[id],s=estado(id),pg=pgDe(id),sr=`<span class="sr"> de ${d.n}</span>`,cab=`<div class="ej-c"><h2>${d.n}</h2>${listo(id)?plan(id):""}</div><div class="ej-e">${chip(s)}${pg?`<p class="hint">Nivel ${pg[0]}, hasta ${PROG[pg[0]-1].m} seguidas: <b>${pg[1]+1}</b> de ${pgN(pg)}.</p>`:e.base?metaTxt(id):""}</div>`;
+  if(s.k==="nuevo")return `<div class="ej k-nuevo"><div class="ej-c"><h2>${d.n}</h2></div><p class="hint">${d.t?"Aguanta todo lo que puedas":"Haz todas las que puedas de una vez"} y la app calcula tus series.${d.neg?" Si no te sale ninguna, también tiene un programa para ti.":""}</p><button class="btn pri gr block" data-a="prueba" data-ej="${id}">${ico("play")}Hacer la prueba${sr}</button>${d.prog?VERP("block","Seguir el programa por niveles"):""}</div>`;
   const bE=(c,t)=>`<button class="btn ${c}" data-a="empezar" data-ej="${id}">${t}</button>`,bP=(c,t)=>`<button class="btn ${c}" data-a="prueba" data-ej="${id}">${t}</button>`;
-  const b=s.k==="toca"?bE("pri gr block",`${ico("play")}Empezar ${d.n.toLowerCase()}`)+bP("block",`Prueba de máximo${sr}`):
+  const b=s.k==="toca"?bE("pri gr block",`${ico("play")}Empezar ${d.n.toLowerCase()}`)+(pg?VERP("block"):bP("block",`Prueba de máximo${sr}`)):
     s.k==="prueba"?`<p class="hint">${de(id).some(r=>r.prueba)?"Dos semanas desde la última: repítela.":"La prueba ajusta las series a tu máximo."}</p>`+bP("pri gr block",`${ico("estrella")}Hacer la prueba${sr}`)+bE("block",`Empezar sin prueba${sr}`):
-    `<div class="fila-b">${bE("",`Entrenar igualmente${sr}`)}${bP("",`Prueba${sr}`)}</div>`;
-  return `<div class="ej k-${s.k}">${cab}${metaBarra(id)}${s.k==="prueba"?"":`<p class="hint sube">${subir(id)}</p>`}${e.neg?`<p class="hint">Negativas: sube con un salto o desde un banco y baja en ${e.neg} segundos, sin dejarte caer.</p>`:""}${id==="flexiones"&&e.base<5?`<p class="hint">Con menos de 5 por serie, hazlas con las rodillas apoyadas.</p>`:""}${b}</div>`}
+    `<div class="fila-b">${bE("",`Entrenar igualmente${sr}`)}${pg?VERP(""):bP("",`Prueba${sr}`)}</div>`;
+  return `<div class="ej k-${s.k}">${cab}${pg?progHTML(pg):metaBarra(id)}${s.k==="prueba"?"":`<p class="hint sube">${subir(id)}</p>`}${e.neg?`<p class="hint">Negativas: sube con un salto o desde un banco y baja en ${e.neg} segundos, sin dejarte caer.</p>`:""}${pg?pg[0]===1?`<p class="hint">Si no te salen, hazlas con las rodillas apoyadas.</p>`:"":id==="flexiones"&&e.base<5?`<p class="hint">Con menos de 5 por serie, hazlas con las rodillas apoyadas.</p>`:""}${b}</div>`}
 // A la derecha, el estado con su icono y siempre una flecha: la fila se toca
 function filaEj(id){const d=EJ[id],e=S.E[id],s=estado(id),m=mejor(id);
-  return `<button class="fila-ej k-${s.k}" data-dest="${id}"><span class="pc">${pic(id)}</span><span class="fe-n"><b>${d.n}</b><small>${e.base?plan(id)+" ":""}<span>${e.neg?"negativas · ":""}${s.t}</span></small>${e.base?`<i class="mini" aria-hidden="true"><i style="width:${Math.min(100,m/e.meta*100)}%"></i></i>`:""}</span>${s.k==="nuevo"?"":`<span class="est" aria-hidden="true">${ico(ESTI[s.k])}</span>`}<span class="ir" aria-hidden="true">${ico("sig")}</span></button>`}
+  return `<button class="fila-ej k-${s.k}" data-dest="${id}"><span class="pc">${pic(id)}</span><span class="fe-n"><b>${d.n}</b><small>${listo(id)?plan(id)+" ":""}<span>${e.niv?`nivel ${e.niv} · `:e.neg?"negativas · ":""}${s.t}</span></small>${listo(id)?`<i class="mini" aria-hidden="true"><i style="width:${e.niv?e.ses/pgN(pgDe(id))*100:Math.min(100,m/e.meta*100)}%"></i></i>`:""}</span>${s.k==="nuevo"?"":`<span class="est" aria-hidden="true">${ico(ESTI[s.k])}</span>`}<span class="ir" aria-hidden="true">${ico("sig")}</span></button>`}
 function vHoy(){const f=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
   const cab=`<div class="p-c"><p>${f[0].toUpperCase()+f.slice(1)}</p></div><h1>Hoy</h1>${semana()}`,port=(id,c)=>`<section class="portada">${cab}${id?hero(id):""}${c}</section>`;
   if(C){const d=EJ[C.ej],n=C.hechas.length;
@@ -241,7 +274,7 @@ function vCal(){const hoy=ini(Date.now()),m=mes||new Date(hoy.getFullYear(),hoy.
   <div class="seg vista" role="group" aria-label="Vista">${vb("mes","Mes")}${vb("anio","Año")}</div></div>
   <div class="mes">${A?nav("anio",ya,ya>=hoy.getFullYear())+an.h:nav("mes",`${MES[k]} de ${y}`,actual)+`<div class="cal" role="group" aria-labelledby="cal-t">${c}</div><p class="hint">Toca un día para verlo, corregirlo o apuntar un entrenamiento.</p>`}</div></div>`}
 const LEYENDA=()=>`<ul class="ley"><li><i class="l-si" aria-hidden="true"></i>Día entrenado. Toca cualquier día para ver, corregir o apuntar.</li><li><i class="ley-s" aria-hidden="true">${pic("flexiones",true)}</i>Un solo ejercicio ese día: su silueta y su inicial.</li><li><i class="pts" aria-hidden="true"><i>F</i><i>P</i></i>Varios: la inicial de cada uno (${IDS.map(i=>EJ[i].n[0]+", "+EJ[i].n.toLowerCase()).join("; ")}).</li><li><i aria-hidden="true">★</i>Hubo prueba de máximo.</li><li><i aria-hidden="true"><i class="des"></i></i>Descanso.</li><li><i class="l-hoy" aria-hidden="true"></i>Hoy.</li></ul><p><b>La racha</b> cuenta entrenos: días en que has entrenado, aunque no sean seguidos. Se corta si pasan más de 3 días sin entrenar.</p><p><b>En «Año»</b>, cuanto más grande es la marca, más ejercicios hiciste ese día. Toca un mes para abrirlo.</p>`;
-const regHTML=(r,conFecha)=>`<div class="reg"><div><b>${conFecha?fecha(r.t):EJ[r.ej].n}</b> · ${r.prueba?"Prueba":r.neg?"Negativas":"Sesión"}<div class="s">${r.hechas.map(n=>num(r.ej,n)).join(EJ[r.ej].t?" · ":"-")}</div><span class="hint">${r.prueba?"De una vez":cantN(r.ej,suma(r.hechas),r.neg)+(r.neg?` en ${r.neg} s`:"")+(completo(r)?" · ✓ completa":" · sin completar")}</span></div><button class="x" data-corrige="${r.t}" aria-label="Corregir: ${EJ[r.ej].n}, ${fecha(r.t)}">${ico("lapiz")}</button><button class="x" data-borra="${r.t}" aria-label="Borrar: ${EJ[r.ej].n}, ${fecha(r.t)}">✕</button></div>`;
+const regHTML=(r,conFecha)=>`<div class="reg"><div><b>${conFecha?fecha(r.t):EJ[r.ej].n}</b> · ${r.prueba?"Prueba":r.neg?"Negativas":r.pg?`Nivel ${r.pg[0]}, sesión ${r.pg[1]+1}`:"Sesión"}<div class="s">${r.hechas.map(n=>num(r.ej,n)).join(EJ[r.ej].t?" · ":"-")}</div><span class="hint">${r.prueba?"De una vez":cantN(r.ej,suma(r.hechas),r.neg)+(r.neg?` en ${r.neg} s`:"")+(completo(r)?" · ✓ completa":" · sin completar")}</span></div><button class="x" data-corrige="${r.t}" aria-label="Corregir: ${EJ[r.ej].n}, ${fecha(r.t)}">${ico("lapiz")}</button><button class="x" data-borra="${r.t}" aria-label="Borrar: ${EJ[r.ej].n}, ${fecha(r.t)}">✕</button></div>`;
 // Evolución: la mejor serie de cada sesión de las últimas 8 semanas. Círculo: sesión; rombo: prueba
 function grafica(id,L){const u=reales(L).filter(r=>r.t>=Date.now()-56*864e5).slice(-24);if(u.length<2)return "";
   const d=EJ[id],v=u.map(r=>Math.max(...r.hechas)),meta=S.E[id].meta,top=Math.max(...v,1)*1.2,W=320,H=150,B=H-22,x=i=>+(16+i*(W-32)/(u.length-1)).toFixed(1),y=n=>+(B-n/top*(B-22)).toFixed(1),z=u.length-1;
@@ -261,10 +294,10 @@ function comparativa(id,T){const L=reales(T).filter(r=>suma(r.hechas));if(L.leng
 function vProgreso(){const v=IDS.filter(id=>S.E[id].ver||de(id).length);if(!v.includes(ejP))ejP=v[0]||"flexiones";
   const id=ejP,d=EJ[id],L=de(id),tot=r=>suma(r.hechas),nm=d.n.toLowerCase();
   let h=`<div class="cab"><h1>Progreso</h1></div><div class="ejs" role="group" aria-label="Ejercicio">${v.map(x=>`<button data-ejp="${x}" aria-pressed="${x===id}" >${pic(x)}<span>${EJ[x].n}</span></button>`).join("")}</div><h2 class="ej-t">${d.n}</h2>`;
-  if(!L.length)return h+`<section class="card vacio">${hero(id)}<p>Aquí verás tu récord, tu evolución y cada sesión de ${nm}.</p>${S.E[id].base?`<button class="btn pri" data-a="ir-hoy">Ir a Hoy</button>`:`<button class="btn pri" data-a="prueba" data-ej="${id}">${ico("play")}Hacer la primera prueba</button>`}</section>`;
+  if(!L.length)return h+`<section class="card vacio">${hero(id)}<p>Aquí verás tu récord, tu evolución y cada sesión de ${nm}.</p>${listo(id)?`<button class="btn pri" data-a="ir-hoy">Ir a Hoy</button>`:`<button class="btn pri" data-a="prueba" data-ej="${id}">${ico("play")}Hacer la primera prueba</button>`}</section>`;
   const lun=ini(Date.now());lun.setDate(lun.getDate()-(lun.getDay()+6)%7);const ses=L.filter(r=>!r.prueba),m=mejor(id),R=reales(L),rec=R.find(r=>r.hechas.includes(m))||L[0];
   h+=`<div class="prog"><div><section class="card record"><div class="rc-i">${COPA}</div><div><small>Récord personal</small><b>${num(id,m)}</b><span>${d.t?"aguantando":m===1?d.una+" seguida":d.varias+" seguidas"} · ${fecha(rec.t)}</span></div></section>
-  <section class="card"><h2 class="t3">Meta de ${nm}</h2>${metaBarra(id)}${metaTxt(id,true)}${S.E[id].base?`<p class="hint">${subir(id)}</p>`:""}</section>
+  <section class="card"><h2 class="t3">Meta de ${nm}</h2>${metaBarra(id)}${metaTxt(id,true)}${listo(id)?`<p class="hint">${S.E[id].niv?`Programa: nivel ${S.E[id].niv}, sesión ${S.E[id].ses+1}. `:""}${subir(id)}</p>`:""}</section>
   ${comparativa(id,L)}<div class="tres cifras"><div><b>${num(id,suma(R.map(tot)))}</b>${d.t?"en total":d.varias+" en total"}</div><div><b>${nf(ses.length)}</b>${ses.length===1?"sesión":"sesiones"}</div><div><b>${num(id,suma(R.filter(r=>r.t>=+lun).map(tot)))}</b>esta semana</div></div>
   ${grafica(id,L)}</div><div>`;
   const vis=todos?L:L.slice(-5);
@@ -279,7 +312,7 @@ const gt=(i,t)=>`<h2 class="gt"><span class="gi">${ico(i)}</span>${t}</h2>`;
 function vAjustes(){
   return `<div class="cab"><h1>Ajustes</h1></div><div class="ajs">
   <div class="grupo">${gt("aspecto","Apariencia")}<section class="card">${seg("fs","Tamaño de letra",[["s",.8,"Pequeña"],["m",1,"Normal"],["l",1.25,"Grande"],["xl",1.5,"Muy grande"]].map(([k,e,l])=>[k,`<span class="aa" style="font-size:${e}rem" aria-hidden="true">A</span><small>${l}</small>`]),PREF.fs)}<p class="previa">Así se lee: <b>4 × 12</b> · Hoy toca</p>${seg("theme","Aspecto",[["dark","Oscuro"],["light","Claro"],["auto","Automático"]].map(([k,l])=>[k,`<span class="mt ${k}" aria-hidden="true"></span><small>${l}</small>`]),PREF.theme,"temas")}</section></div>
-  <div class="grupo" id="g-ejs">${gt("pesa","Ejercicios")}<section class="card filas">${IDS.map(id=>{const e=S.E[id];return `<button class="fila" data-ajej="${id}"><span class="pc">${pic(id)}</span><span><b>${EJ[id].n}</b><small>${e.ver?"A la vista":"Oculto"} · Meta: ${num(id,e.meta)}${e.neg?" · Negativas":e.base?" · Por serie: "+num(id,e.base):""}${e.series?` · ${e.series} series`:""}${e.descanso?" · Descanso: "+mmss(e.descanso):""}</small></span><i class="chev" aria-hidden="true">›</i></button>`}).join("")}</section></div>
+  <div class="grupo" id="g-ejs">${gt("pesa","Ejercicios")}<section class="card filas">${IDS.map(id=>{const e=S.E[id];return `<button class="fila" data-ajej="${id}"><span class="pc">${pic(id)}</span><span><b>${EJ[id].n}</b><small>${e.ver?"A la vista":"Oculto"} · Meta: ${num(id,e.meta)}${e.niv?` · Programa: nivel ${e.niv}, sesión ${e.ses+1}`:e.neg?" · Negativas":e.base?" · Por serie: "+num(id,e.base):""}${e.series&&!e.niv?` · ${e.series} series`:""}${e.descanso&&!e.niv?" · Descanso: "+mmss(e.descanso):""}</small></span><i class="chev" aria-hidden="true">›</i></button>`}).join("")}</section></div>
   <div class="grupo">${gt("reloj","Entrenamiento")}<section class="card">${seg("series","Series por sesión",[[3,"3"],[4,"4"],[5,"5"]],PREF.series)}${seg("descanso","Descanso entre series",[30,45,60,90,120].map(s=>[s,mmss(s)]),PREF.descanso)}<p class="hint" style="margin:10px 0 0">Valen para todos, salvo los que tengan los suyos en Ejercicios.</p></section>
   <section class="card filas">${sw("tic","Sonido al contar cada una")}${sw("sonido","Pitidos de descanso y de tiempo")}${"vibrate" in navigator?sw("vibra","Vibración"):""}${"audioSession" in navigator?sw("fuerte","Sonar aunque el móvil esté en silencio","Puede parar la música que tengas puesta"):""}${fila("probar","Probar sonido",IS_IOS&&!PREF.fuerte?`Si no lo oyes, quita el modo silencio del ${IS_IPAD?"iPad":"iPhone"} y sube el volumen`:"","","sonido")}</section></div>
   <div class="grupo">${gt("instalar","Instalar en el móvil")}<section class="card filas">${isStandalone()?`<p class="hint" style="margin:14px 0">✓ Ya la estás usando como app instalada.</p>`:fila("instalar","Cómo añadirla a la pantalla de inicio","Sin tienda y sin registrarse","","instalar")}</section></div>
@@ -301,8 +334,9 @@ function ir(t){tab=t;mes=anio=null;calV="mes";aspecto();render(`[data-tab="${t}"
 /* ===================== SESIÓN ===================== */
 let cambio=0,cerrada=0,ultPit=-1,ultQ=-1,sono=false,avisado=false,ultToque=0,reloj=0,pre=0,ultPct=0,pulso=false;
 const fase=f=>{C.fase=f;cambio=Date.now()};
-const libre=()=>!!C.prueba||!C.neg&&C.hechas.length===C.plan.length-1; // serie sin tope: todas las que se pueda
-function empezar(d){const id=d.ej,e=S.E[id];if(!EJ[id]||!e.base)return;C={ej:id,plan:Array(serDe(id)).fill(e.base),hechas:[],fase:"serie",cuenta:0,hasta:0,total:descDe(id),ini:0,...(e.neg?{neg:e.neg}:{})};cuentaAtras(id);abreSesion()}
+const fija=()=>!!(C.neg||C.pg); // ni en las negativas ni en el programa hay serie al máximo
+const libre=()=>!!C.prueba||!fija()&&C.hechas.length===C.plan.length-1; // serie sin tope: todas las que se pueda
+function empezar(d){const id=d.ej,e=S.E[id];if(!EJ[id]||!listo(id))return;const pg=pgDe(id);C={ej:id,plan:pg?pgS(pg).slice():Array(serDe(id)).fill(e.base),hechas:[],fase:"serie",cuenta:0,hasta:0,total:descDe(id),ini:0,...(pg?{pg}:e.neg?{neg:e.neg}:{})};cuentaAtras(id);abreSesion()}
 // Antes de la primera prueba de todas, qué es y el aviso de salud
 const PRIMERA=id=>`<p>${EJ[id].t?"Aguanta todo lo que puedas, sin límite.":"Haz todas las que puedas de una vez, sin parar y sin límite de tiempo."} Con ese número, la app pone tus series: el 75 % de tu máximo.${EJ[id].neg?" Si no te sale ninguna, empiezas con negativas: subir con ayuda y bajar despacio.":""}</p><p>Después se entrena un día sí y otro no, y la prueba se repite cada dos semanas.</p><p class="hintbox">${AVISO}</p>`;
 function prueba(d){const id=d.ej;if(!EJ[id])return;
@@ -323,12 +357,12 @@ function destello(){const s=$("#sesion");s.classList.remove("destello");void s.o
 // Anillo de progreso alrededor del círculo: a, lo que lleva (de 0 a 100); de, desde dónde se anima
 const aro=(a,de,id)=>`<svg class="aro" viewBox="0 0 120 120" aria-hidden="true"><circle class="pista" cx="60" cy="60" r="56"/><circle class="av"${id?` id="${id}"`:""} cx="60" cy="60" r="56" pathLength="100" style="--a:${a};--de:${de}"/></svg>`;
 const sello=ok=>`<svg class="sello${ok?"":" med"}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" pathLength="100"/><path d="M19 33L28 42 46 23" pathLength="100"/></svg>`;
-const pasos=()=>`<ol class="pasos" aria-label="Series">${C.plan.map((n,i)=>{const h=C.hechas.length,ya=i<h,a=i===h;return `<li class="${ya?"ya":a?"act":""}"${a?' aria-current="step"':""}>${ya?`<span class="sr">Hecha: </span>${num(C.ej,C.hechas[i])}`:num(C.ej,n)+(i===C.plan.length-1&&!C.neg?"+":"")}</li>`}).join("")}</ol>`;
+const pasos=()=>`<ol class="pasos" aria-label="Series">${C.plan.map((n,i)=>{const h=C.hechas.length,ya=i<h,a=i===h;return `<li class="${ya?"ya":a?"act":""}"${a?' aria-current="step"':""}>${ya?`<span class="sr">Hecha: </span>${num(C.ej,C.hechas[i])}`:num(C.ej,n)+(i===C.plan.length-1&&!fija()?"+":"")}</li>`}).join("")}</ol>`;
 const ajuste=(i,t)=>{const id=C.ej,v=C.hechas[i];return `<div class="ajuste"><span>${t}</span><div><button class="x" data-aj="${i}" data-d="-1" aria-label="Menos en la serie ${i+1}"${v<=0?" disabled":""}>−</button><button class="esc-n" data-n="${i}" aria-label="${num(id,v)} en la serie ${i+1}: escribir el número">${num(id,v)}</button><button class="x" data-aj="${i}" data-d="1" aria-label="Más en la serie ${i+1}"${v>=tope(id)?" disabled":""}>+</button></div></div>`};
 function pintaSesion(foco){guardaC();
   const id=C.ej,d=EJ[id],e=S.E[id],i=C.hechas.length,n=C.plan.length,L=libre(),p=C.plan[i],N=C.neg,su=id==="flexiones";let h,f; // su: con el móvil en el suelo se puede tocar en cada una
   const cab=t=>`<div class="ses-c">${C.fase==="fin"?`<button class="btn" data-a="no-guardar">No guardar</button>`:`<button class="btn" data-a="salir">Salir</button>`}<b>${pic(id)}<span>${t}</span></b></div>`;
-  const tit=C.prueba?`${d.n} · Prueba`:`${d.n} · Serie ${Math.min(i+1,n)} de ${n}`;
+  const tit=C.prueba?`${d.n} · Prueba`:n===1?`${d.n} · Una serie`:`${d.n} · Serie ${Math.min(i+1,n)} de ${n}`;
   if(C.fase==="serie"&&pre){f='[data-a="salta"]';
     h=cab(tit)+(C.prueba?"":pasos())+`<div class="centro"><div class="disco hueco prep" role="timer" aria-label="Cuenta atrás">${aro(100,100,"aro-p")}<b id="pre-n">3</b><span>Prepárate</span></div><p class="hint" style="margin:0">${C.prueba?"Haz todas las que puedas sin parar.":`Empiezas con ${cantN(id,p,N)}${N?`, bajando en ${N} segundos`:""}.`} ${id==="flexiones"?"Deja el móvil en el suelo.":"Deja el móvil a mano."}</p></div><button class="btn gr block" data-a="salta">Empezar ya</button>`;
   }else if(C.fase==="serie"&&d.t){f='[data-a="arranca"],[data-a="para"]';
@@ -339,11 +373,11 @@ function pintaSesion(foco){guardaC();
     h=cab(`${d.n} · Descanso`)+pasos()+`<div class="centro"><div class="disco hueco desc" role="timer" aria-label="Descanso">${aro(100,100,"arco")}<b id="seg"></b><span>Descanso</span></div><p class="luego">Después: ${L?(d.t?"todo lo que aguantes":"todas las que puedas"):d.t?"aguantar "+mmss(p):cantN(id,p,N)}</p></div>${ajuste(i-1,"Has hecho")}<div class="fila-b"><button class="btn gr" data-a="mas15">+15 s</button><button class="btn pri gr" data-a="ya">Empezar ya</button></div>`;
   }else if(C.prueba){f="#fin-t";
     h=cab(tit)+`<div class="logro">${sello(true)}<h1 id="fin-t" tabindex="-1">${C.hechas[0]>=e.meta?"¡Meta conseguida!":"Prueba hecha"}</h1></div><section class="card" style="margin:0">${campo("num",id,C.hechas[0],d.t?"¿Cuánto has aguantado?":"¿Cuántas has hecho de una vez?")}<p class="hint" style="margin:8px 0 0">Tus series serán el 75 % de ${d.t?"este tiempo":"este número"}.${d.neg?" Si no te ha salido ninguna, también vale.":id==="flexiones"?" Si no te sale ninguna, hazlas con las rodillas apoyadas y escribe esas.":""}</p>${d.neg?`<button class="btn block" data-a="cero" style="margin-top:12px">No me ha salido ninguna</button>`:""}<p class="mal" id="num-mal" role="alert"></p></section><div class="pie"><button class="btn pri gr block" data-a="guardar">Guardar</button></div>`;
-  }else{const a=avance(id,C.plan,C.hechas,N),ok=completo(C);f="#fin-t";
+  }else{const a=avance(id,C.plan,C.hechas,N,C.pg),ok=completo(C);f="#fin-t";
     const tot=suma(C.hechas),nOk=C.plan.filter((x,k)=>C.hechas[k]>=x).length;
     h=cab(d.n)+`<div class="logro">${sello(ok)}<h1 id="fin-t" tabindex="-1">${!N&&Math.max(...C.hechas)>=e.meta?"¡Meta conseguida!":ok?"¡Sesión completa!":"Sesión hecha"}</h1></div>
     <div class="tres"><div><b>${num(id,tot)}</b>${d.t?"en total":N?tot===1?"negativa":"negativas":tot===1?d.una:d.varias}</div><div><b>${num(id,Math.max(...C.hechas))}</b>mejor serie</div><div><b>${nOk} de ${n}</b>${nOk===1?"serie completa":"series completas"}</div></div>
-    <section class="card" style="margin:0"><h2 class="t3">¿Cuánto has hecho?</h2><p class="hint">Toca un número para escribirlo.</p>${C.hechas.map((_,k)=>ajuste(k,`Serie ${k+1} <span class="hint">de ${num(id,C.plan[k])}${k===n-1&&!N?"+":""}</span>`)).join("")}</section>
+    <section class="card" style="margin:0"><h2 class="t3">¿Cuánto has hecho?</h2><p class="hint">Toca un número para escribirlo.</p>${C.hechas.map((_,k)=>ajuste(k,`Serie ${k+1} <span class="hint">de ${num(id,C.plan[k])}${k===n-1&&!fija()?"+":""}</span>`)).join("")}</section>
     <p class="hintbox" id="que" style="margin:0">${a.t||"Se guarda sin cambiar tus series."}</p><div class="pie"><button class="btn pri gr block" data-a="guardar">Guardar</button></div>`}
   $("#sesion").innerHTML=`<div class="ses">${h}</div>`;
   if(C.fase==="descanso")pintaTiempo();
@@ -369,7 +403,7 @@ function crono(){const ahora=Date.now(),L=libre(),p=C.plan[C.hechas.length],e=$(
     e.textContent=mmss(q);t.textContent="aguanta";if(q<=3&&q!==ultQ){ultQ=q;pita(520,.12)}}}
 function terminaSerie(n){C.hechas.push(n);C.cuenta=0;C.ini=0;ultPct=0;vibra([80]);
   if(C.hechas.length>=C.plan.length){fase("fin");C.fin=Date.now();di(C.prueba?"Prueba terminada":"Has terminado")}
-  else{C.total=descDe(C.ej);C.hasta=Date.now()+C.total*1000;ultPit=-1;fase("descanso");di(`Descanso de ${C.total} segundos`)}
+  else{C.total=C.pg?PROG[C.pg[0]-1].p[C.pg[1]][C.hechas.length-1]:descDe(C.ej);C.hasta=Date.now()+C.total*1000;ultPit=-1;fase("descanso");di(`Descanso de ${C.total} segundos`)}
   pintaSesion();$("#sesion").scrollTop=0}
 const libreT=t=>{while(S.log.some(r=>r.t===t))t++;return t},ordena=()=>S.log.sort((a,b)=>a.t-b.t);
 const minP=id=>EJ[id].neg?0:1; // lo mínimo que vale como prueba: cero, donde hay programa para empezar
@@ -377,8 +411,8 @@ function guardarSesion(){const c=C,id=c.ej,pr=c.prueba;
   if(pr){const n=leeCampo("num",id,minP(id));if(n===null||Number.isNaN(n)){$("#num-mal").textContent=`Escribe ${rango(id,minP(id))}.`;enfoca("num",id);return}c.hechas=[n]}
   S=normaliza(store.get(KEY,S)); // lo último guardado, por si otra ventana ha cambiado algo
   const t=libreT(c.fin||Date.now()),a=foto(id); // la hora es la de terminar, aunque se guarde más tarde
-  let msg;if(pr)msg=aplicaPrueba(id,c.hechas[0])+(haceDias(t)?"":" Mañana descansas.");else{const a=avance(id,c.plan,c.hechas,c.neg);S.E[id]=a.e;msg=a.t}
-  S.log.push({t,ej:id,plan:c.plan,hechas:c.hechas,...(pr?{prueba:true}:{}),...(c.neg?{neg:c.neg}:{}),a});ordena();
+  let msg;if(pr)msg=aplicaPrueba(id,c.hechas[0])+(haceDias(t)?"":" Mañana descansas.");else{const a=avance(id,c.plan,c.hechas,c.neg,c.pg);S.E[id]=a.e;msg=a.t}
+  S.log.push({t,ej:id,plan:c.plan,hechas:c.hechas,...(pr?{prueba:true}:{}),...(c.neg?{neg:c.neg}:{}),...(c.pg?{pg:c.pg}:{}),a});ordena();
   const ok=guarda();C=null;guardaC();tab="hoy";dest=null;salSesion();if(ok)toast(("Guardado. "+msg).trim());
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
 /* Sonido, vibración y pantalla encendida */
@@ -407,34 +441,50 @@ function hojaFecha(ts){const a=+ini(ts),rs=S.log.filter(r=>+ini(r.t)===a),b=c=>`
   openSheet(fecha(ts),rs.length?`<div>${rs.map(r=>regHTML(r)).join("")}</div>`:`<p>No hay nada apuntado este día.</p>`,rs.length?b("")+`<button class="btn pri block" data-cierra>Entendido</button>`:b("pri "))}
 // Apuntar algo de un día (r: null) o corregir lo ya guardado
 let FR=null;
-function hojaReg(f,foco){FR=f;const {ej,pr,r}=f,n=pr?1:r?r.hechas.length:serDe(ej),e=S.E[ej],N=!pr&&(r?r.neg:e.neg);let h="";
+function hojaReg(f,foco){FR=f;const {ej,pr,r}=f,n=pr?1:r?r.hechas.length:S.E[ej].niv?5:serDe(ej),e=S.E[ej],N=!pr&&(r?r.neg:e.neg);let h="";
   if(!r)h=`<div class="campo"><label for="fr-ej">Ejercicio</label><select id="fr-ej">${IDS.map(id=>`<option value="${id}"${id===ej?" selected":""}>${EJ[id].n}</option>`).join("")}</select></div><div class="seg dos" role="group" aria-label="Qué hiciste"><button data-frp="0" aria-pressed="${!pr}">${e.neg?"Negativas":"Sesión"}</button><button data-frp="1" aria-pressed="${pr}">Prueba de máximo</button></div>`;
   h+=`<div class="${pr?"":"fr-s"}${EJ[ej].t?" t":""}">${Array.from({length:n},(_,i)=>campo("fr"+i,ej,r?r.hechas[i]:0,pr?EJ[ej].t?"¿Cuánto aguantaste?":"¿Cuántas de una vez?":"Serie "+(i+1),!!r)).join("")}</div>`;
-  const q=r?ultimo(r)?"Es lo último que hiciste de este ejercicio: tus series se vuelven a calcular.":"Tus series no cambian.":pr&&!e.base?"Con esta prueba se ponen tus series.":"Tus series no cambian."+(pr?"":" Deja vacías las que no hiciste.");
+  const q=r?ultimo(r)?"Es lo último que hiciste de este ejercicio: tus series se vuelven a calcular.":"Tus series no cambian.":pr&&!listo(ej)?"Con esta prueba se ponen tus series.":"Tus series no cambian."+(pr?"":" Deja vacías las que no hiciste.");
   openSheet(r?`Corregir ${N?"negativas":EJ[ej].n.toLowerCase()}`:"Apuntar un entrenamiento",`<p class="hint">${fecha(f.ts)}</p>${h}<p class="hint" style="margin:10px 0 0">${q}</p><p class="mal" id="fr-mal" role="alert"></p>`,`<button class="btn pri block" data-greg>Guardar</button>`);
   if(foco)$(foco).focus()}
-function guardaReg(){const {ej,pr,r,ts}=FR,n=pr?1:r?r.hechas.length:serDe(ej),m0=pr?minP(ej):0;let v=Array.from({length:n},(_,i)=>leeCampo("fr"+i,ej,m0));
+function guardaReg(){const {ej,pr,r,ts}=FR,n=pr?1:r?r.hechas.length:S.E[ej].niv?5:serDe(ej),m0=pr?minP(ej):0;let v=Array.from({length:n},(_,i)=>leeCampo("fr"+i,ej,m0));
   if(!r)v=v.filter(x=>x!==null);const mal=t=>{$("#fr-mal").textContent=t};
   if(v.some(x=>x===null||Number.isNaN(x))){mal(`Escribe ${rango(ej,m0)}${n>1?" en cada serie":""}.`);return}
   if(!v.length||!suma(v)&&!(pr&&!m0)){mal(pr?`Escribe ${rango(ej,m0)}.`:"Escribe al menos una serie.");return}
-  S=normaliza(store.get(KEY,S));let m="Tus series no cambian.";const calc=x=>{if(x.prueba)m=aplicaPrueba(ej,x.hechas[0]);else{const a=avance(ej,x.plan,x.hechas,x.neg);S.E[ej]=a.e;m=a.t}};
+  S=normaliza(store.get(KEY,S));let m="Tus series no cambian.";const calc=x=>{if(x.prueba)m=aplicaPrueba(ej,x.hechas[0]);else{const a=avance(ej,x.plan,x.hechas,x.neg,x.pg);S.E[ej]=a.e;m=a.t}};
   if(r){const x=S.log.find(q=>q.t===r.t);if(!x){closeSheet();render();return}const u=ultimo(x);x.hechas=v;if(u){vuelveA(x);calc(x)}}
-  else{const e=S.E[ej],hoy=+ini(Date.now())===ts,x={t:libreT(hoy?Date.now():new Date(ts).setHours(12)),ej,plan:pr?[e.meta]:e.base?Array(serDe(ej)).fill(e.base):v.slice(),hechas:v,...(pr?{prueba:true}:e.neg?{neg:e.neg}:{})};if(pr&&!e.base){x.a=foto(ej);calc(x)}S.log.push(x);ordena()}
+  else{const e=S.E[ej],hoy=+ini(Date.now())===ts,x={t:libreT(hoy?Date.now():new Date(ts).setHours(12)),ej,plan:pr?[e.meta]:e.base&&!e.niv?Array(serDe(ej)).fill(e.base):v.slice(),hechas:v,...(pr?{prueba:true}:e.neg?{neg:e.neg}:{})};if(pr&&!listo(ej)){x.a=foto(ej);calc(x)}S.log.push(x);ordena()}
   const ok=guarda();closeSheet();render();if(ok)toast(`${r?"Corregido":"Apuntado"}. ${m}`)}
 // Escribir el número de una serie, en vez de ir de uno en uno
 function hojaSerie(i){const id=C.ej;openSheet(`Serie ${i+1}`,campo("ns",id,C.hechas[i],EJ[id].t?"¿Cuánto has aguantado?":"¿Cuántas has hecho?")+`<p class="mal" id="ns-mal" role="alert"></p>`,`<button class="btn pri block" data-gserie="${i}">Guardar</button>`);enfoca("ns",id)}
 const sel=(k,t,ops,v)=>`<div class="campo"><label for="${k}">${t}</label><select id="${k}">${ops.map(([x,l])=>`<option value="${x}"${x===v?" selected":""}>${l}</option>`).join("")}</select></div>`;
 function hojaEj(id){const d=EJ[id],e=S.E[id];
   openSheet(d.n,`${campo("ej-meta",id,e.meta,d.t?"Meta: cuánto quieres aguantar":"Meta: cuántas quieres hacer en una serie")}
-  <div style="margin-top:14px">${e.neg?`<p class="hint" style="margin:0"><b>Ahora haces negativas</b>: ${NEG_N} por serie, bajando en ${e.neg} segundos. Cuando te salga una dominada en la prueba, la app pasa a contarlas.</p>`:campo("ej-base",id,e.base,"Por serie")+`<p class="hint" style="margin:6px 0 0">Lo pone la prueba (el 75 % de tu máximo) y lo ajusta cada sesión. Cámbialo solo si no te cuadra.</p>`}</div>
-  <div class="dos-c">${sel("ej-series","Series",[[0,`General (${PREF.series})`],...SERIES.map(n=>[n,n])],e.series)}${sel("ej-desc","Descanso",[[0,`General (${mmss(PREF.descanso)})`],...DESCANSOS.map(n=>[n,mmss(n)])],e.descanso)}</div>
+  <div style="margin-top:14px">${e.niv?`<p class="hint" style="margin:0"><b>Sigues el programa por niveles</b>: nivel ${e.niv}, sesión ${e.ses+1} de ${pgN(pgDe(id))}. Las series y los descansos son los de cada sesión.</p>`:e.neg?`<p class="hint" style="margin:0"><b>Ahora haces negativas</b>: ${NEG_N} por serie, bajando en ${e.neg} segundos. Cuando te salga una dominada en la prueba, la app pasa a contarlas.</p>`:campo("ej-base",id,e.base,"Por serie")+`<p class="hint" style="margin:6px 0 0">Lo pone la prueba (el 75 % de tu máximo) y lo ajusta cada sesión. Cámbialo solo si no te cuadra.</p>`}</div>
+  ${d.prog?`<button class="btn block" data-a="programa" style="margin-top:12px">${e.niv?"Ver o cambiar el programa":"Ver el programa por niveles"}</button>`:""}
+  ${e.niv?"":`<div class="dos-c">${sel("ej-series","Series",[[0,`General (${PREF.series})`],...SERIES.map(n=>[n,n])],e.series)}${sel("ej-desc","Descanso",[[0,`General (${mmss(PREF.descanso)})`],...DESCANSOS.map(n=>[n,mmss(n)])],e.descanso)}</div>`}
   <h3 id="g-ver" style="margin-top:16px">Verlo en Hoy</h3><div class="seg dos" role="group" aria-labelledby="g-ver"><button data-ver="1" aria-pressed="${e.ver}">Sí</button><button data-ver="0" aria-pressed="${!e.ver}">No</button></div><p class="mal" id="ej-mal" role="alert"></p>`,
   `<button class="btn pri block" data-guarda-ej="${id}">Guardar</button>`)}
+// Programa por niveles: las sesiones de un nivel, para verlas y elegir por cuál seguir
+let PV=null;
+function hojaProg(n,foco){const id="flexiones",e=S.E[id],m=mejor(id),su=m>=50?3:m>=20?2:1;n=n||e.niv||su;const P=PROG[n-1],s=e.niv===n?e.ses:0,ok=new Set(S.log.filter(r=>r.pg&&r.pg[0]===n&&completo(r)).map(r=>r.pg[1]));PV={n,s};
+  openSheet("Programa por niveles",`<p>54 sesiones en tres niveles, hasta 100 flexiones seguidas. Cada sesión trae sus series y sus descansos.</p>
+  <div class="seg" role="group" aria-label="Nivel">${PROG.map((x,i)=>`<button data-pn="${i+1}" aria-pressed="${n===i+1}">Nivel ${i+1}<small>${x.m} seguidas</small></button>`).join("")}</div>
+  <p class="hint" style="margin:12px 0 0">${e.niv?`Vas por el nivel ${e.niv}, sesión ${e.ses+1}.`:m?`Tu mejor serie es de ${m}: te va el nivel ${su}.`:"Si ya haces 20 seguidas, empieza por el nivel 2; si haces 50, por el 3."} Este nivel dura ${P.d[P.d.length-1]} días. Toca una sesión para empezar por ella.</p>
+  <div class="ses-p">${P.s.map((x,i)=>`<button class="fila" data-ps="${i}" aria-pressed="${i===s}"><i class="rd" aria-hidden="true"></i><span><small>Sesión ${i+1} · Día ${P.d[i]}${ok.has(i)?" · ✓ Hecha":""}${e.niv===n&&e.ses===i?" · <b>Te toca</b>":""}</small><b class="plan">${x.join(" · ")}</b><small>${x.length>1?suma(x)+" en total. ":""}${pausas(P.p[i])}</small></span></button>`).join("")}</div>`,
+  `<button class="btn pri block" data-a="pon-programa" id="pv-si"></button>${e.niv?`<button class="btn block" data-a="a-medida">Volver a las series a mi medida</button>`:""}`);
+  $("#sheet .pila").classList.add("fija");pvBoton();
+  if(foco)$(foco).focus();else if(s)$(`[data-ps="${s}"]`).scrollIntoView({block:"center"})}
+function pvBoton(){const e=S.E.flexiones;$("#pv-si").textContent=e.niv===PV.n&&e.ses===PV.s?"Seguir donde estoy":`${e.niv?"Pasar a":"Empezar por"} la sesión ${PV.s+1} del nivel ${PV.n}`}
+// Cambiar de plan a mano: borrar lo último ya no devuelve las series a como estaban antes
+function ponPlan(niv,ses,m){const id="flexiones";S=normaliza(store.get(KEY,S));const e=S.E[id],igual=e.niv===niv&&e.ses===ses;if(!igual){e.niv=niv;e.ses=ses;e.ver=true;S.log.forEach(r=>{if(r.ej===id)delete r.a})}
+  const ok=guarda();closeSheet();dest=id;ir("hoy");if(ok&&!igual)toast(m)}
 const enlace=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const FUENTES=`<p><b>Series al 75 % de tu máximo.</b> De 3 a 5 series, con un minuto de descanso como mucho, un día sí y otro no, y una o dos más por serie cada semana. Es la preparación de flexiones de la ${enlace("https://www.in.gov/ilea/physical-fitness-standards/maximum-push-ups/","Indiana Law Enforcement Academy")}, que también recomienda hacerlas con las rodillas apoyadas si salen menos de 5 por serie.</p>
 <p><b>Prueba de máximo, última serie al máximo y repetir lo que no se completa.</b> Del programa ${enlace("https://hundredpushups.com/","Hundred Pushups")}, de Steve Speirs.</p>
 <p><b>Descansar entre un día y otro.</b> El ${enlace("https://pubmed.ncbi.nlm.nih.gov/19204579/","ACSM")} pide 48 horas para el mismo grupo muscular, y la ${enlace("https://www.nsca.com/education/articles/kinetic-select/determination-of-resistance-training-frequency/","NSCA")}, entre 1 y 3 días entre sesiones para quien empieza.</p>
 <p><b>Negativas, si no sale ninguna dominada.</b> Series de ${NEG_N}, bajando entre 3 y 7 segundos y con un minuto de descanso o más: guía de dominadas de los ${enlace("https://www.marines.mil/Portals/1/Docs/PullupTrainingGuide.pdf","Marines de Estados Unidos")}. Los pasos de 3, 5 y 7 segundos y cuándo cambiar los pone la app.</p>
+<p><b>Programa por niveles (opcional, solo en flexiones).</b> Las series, los descansos y los días de las 54 sesiones son los de la app Runtastic Push-Ups 1.13 para Android, con la que Fitness no tiene relación. El nivel 1 tiene días seguidos, con menos descanso del que pide el ACSM. Los dos días entre un nivel y el siguiente, repetir la sesión que no se completa y el nivel que se propone los pone esta app.</p>
 <p><b>Lo que pone esta app y no viene de esas fuentes:</b> medir el máximo sin límite de tiempo; subir cada ${SUBE} sesiones completas, o cada ${SUBE_L} si subir supone más de un 10 % (en flexiones, siempre ${SUBE}); subir un 5 % en abdominales, sentadillas y plancha; bajar tras ${BAJA} sin completar; repetir la prueba cada dos semanas; usar el mismo método fuera de las flexiones; la racha, y las metas de fábrica, salvo las 50 flexiones.</p><p class="hint">Los enlaces abren páginas ajenas a la app.</p>`;
 function descargar(n,t){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e4)}
 async function hacerCopia(){const hecha=()=>{PREF.copiaT=Date.now();guardaPref();if(tab==="ajustes"&&$("#sheet").hidden&&!enSesion)render('[data-a="copia"]')};
@@ -522,6 +572,7 @@ function openInstall(){
 const FRENO=["cero","hecha","ya","cuenta","guardar","arranca","para","menos"]; // tras cambiar de fase, un segundo toque sin querer no salta la siguiente
 const ACC={empezar,prueba,"prueba-ya":d=>{const id=d.ej;closeSheet(true);prueba({ej:id,ya:true})},
   "no-guardar":()=>pregunta("¿Salir sin guardar?",`Se pierde ${C.prueba?"esta prueba":"esta sesión"}.`,"No guardar",()=>{C=null;salSesion()}),
+  programa:()=>hojaProg(),"pon-programa":()=>ponPlan(PV.n,PV.s,`Programa: nivel ${PV.n}, sesión ${PV.s+1}`),"a-medida":()=>ponPlan(0,0,S.E.flexiones.base?"Vuelves a tus series a medida":"Haz la prueba para poner tus series"),
   insignias:()=>openSheet("Insignias",insignias(ejP,de(ejP),true)),
   cuenta:()=>{const t=Date.now();if(pre||t-ultToque<300)return;ultToque=t;// dos toques en menos de 0,3 s son uno
     C.cuenta=Math.min(tope(C.ej),C.cuenta+1);vibra([25]);const L=libre(),p=C.plan[C.hechas.length];
@@ -568,15 +619,17 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-cie
   if(d.dest){dest=d.dest;render(".portada .btn");llega("cambia");scrollTo(0,0);di(EJ[dest].n);return}
   if(d.sw){PREF[d.sw]=!PREF[d.sw];guardaPref();render(`[data-sw="${d.sw}"]`);return}
   if(d.ejp){ejP=d.ejp;todos=false;render(`[data-ejp="${ejP}"]`);return}
+  if(d.pn){hojaProg(+d.pn,`[data-pn="${d.pn}"]`);return}
+  if(d.ps){PV.s=+d.ps;document.querySelectorAll("[data-ps]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));pvBoton();return}
   if(d.ajej){hojaEj(d.ajej);return}
   if(d.ver){document.querySelectorAll("[data-ver]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));return}
-  if(d.guardaEj){const id=d.guardaEj,m=leeCampo("ej-meta",id,1),e2=S.E[id],lb=e2.neg?e2.base:leeCampo("ej-base",id,0),ba=lb||0,mb=Number.isNaN(lb);
+  if(d.guardaEj){const id=d.guardaEj,m=leeCampo("ej-meta",id,1),e2=S.E[id],lb=e2.neg||e2.niv?e2.base:leeCampo("ej-base",id,0),ba=lb||0,mb=Number.isNaN(lb);
     if(!m||mb){$("#ej-mal").textContent=!m?`En la meta, escribe ${rango(id,1)}.`:`En «Por serie», escribe ${rango(id,0)}.`;enfoca(m?"ej-base":"ej-meta",id);return}
-    if(ba!==e2.base){e2.base=ba;e2.bien=e2.sobra=e2.mal=0;S.log.forEach(r=>{if(r.ej===id)delete r.a})}e2.meta=m;e2.series=+$("#ej-series").value;e2.descanso=+$("#ej-desc").value;e2.ver=$('[data-ver="1"]').getAttribute("aria-pressed")==="true";
+    if(ba!==e2.base){e2.base=ba;e2.bien=e2.sobra=e2.mal=0;S.log.forEach(r=>{if(r.ej===id)delete r.a})}e2.meta=m;if(!e2.niv){e2.series=+$("#ej-series").value;e2.descanso=+$("#ej-desc").value}e2.ver=$('[data-ver="1"]').getAttribute("aria-pressed")==="true";
     const ok=guarda();closeSheet();render(`[data-ajej="${id}"]`);if(ok)toast("Guardado");return}
   if(d.aj){const i=+d.aj,id=C.ej;const p=paso(id),v=C.hechas[i];C.hechas[i]=ent(+d.d>0?Math.floor(v/p)*p+p:Math.ceil(v/p)*p-p,0,tope(id),0); // la plancha, a múltiplos de 5
     const y=$("#sesion").scrollTop,s=`[data-aj="${i}"][data-d="${d.d}"]`;pintaSesion(s+":not(:disabled)");$("#sesion").scrollTop=y;if(document.activeElement===document.body)$(`[data-aj="${i}"]:not(:disabled)`).focus();di(num(id,C.hechas[i]));return}
-  if(d.borra){const r=S.log.find(x=>x.t===+d.borra);if(r)pregunta("¿Borrar esto?",`${fecha(r.t)} · ${EJ[r.ej].n} · ${r.prueba?"Prueba":"Sesión"} · ${r.hechas.map(n=>num(r.ej,n)).join(EJ[r.ej].t?" · ":"-")}. ${!ultimo(r)||r.a[0]===S.E[r.ej].base?"Tus series no cambian.":r.a[0]?`Tus series vuelven a ${num(r.ej,r.a[0])}.`:"El ejercicio queda sin empezar."}`,"Borrar",()=>{if(ultimo(r))vuelveA(r);S.log=S.log.filter(x=>x.t!==r.t);guarda();render()});return}
+  if(d.borra){const r=S.log.find(x=>x.t===+d.borra);if(r)pregunta("¿Borrar esto?",`${fecha(r.t)} · ${EJ[r.ej].n} · ${r.prueba?"Prueba":"Sesión"} · ${r.hechas.map(n=>num(r.ej,n)).join(EJ[r.ej].t?" · ":"-")}. ${ultimo(r)&&r.a[5]&&(r.a[5]!==S.E[r.ej].niv||r.a[6]!==S.E[r.ej].ses)?`Vuelves a la sesión ${r.a[6]+1} del nivel ${r.a[5]}.`:!ultimo(r)||r.a[0]===S.E[r.ej].base?"Tus series no cambian.":r.a[0]?`Tus series vuelven a ${num(r.ej,r.a[0])}.`:"El ejercicio queda sin empezar."}`,"Borrar",()=>{if(ultimo(r))vuelveA(r);S.log=S.log.filter(x=>x.t!==r.t);guarda();render()});return}
   if(d.pref){PREF[d.pref]=d.v==="true"?true:d.v==="false"?false:d.pref==="descanso"||d.pref==="series"?+d.v:d.v;guardaPref();aspecto();render(`[data-pref="${d.pref}"][data-v="${d.v}"]`);return}
   if(b.id==="ib-how"||b.id==="inst-now"){b.id==="inst-now"?installNow():openInstall();return}
   if(b.id==="ib-x"){store.set("fitness-install-hide",1);render();return}
